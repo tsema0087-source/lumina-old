@@ -1,5 +1,6 @@
 package dev.lumina;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.lumina.Config.Feature;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -7,89 +8,99 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final int W = 320, H = 200, ROW = 26;
-    private final long openedAt = System.currentTimeMillis();
+    private static final int W = 320, H = 214;
+    private final Screen parent;
 
-    public MenuScreen() {
+    public MenuScreen(Screen parent) {
         super(Component.literal("Lumina"));
+        this.parent = parent;
     }
 
-    private int left() {
-        return (width - W) / 2;
+    private String option(int i) {
+        String[] menu = {Config.t("Тёмный", "Dark"), Config.t("Стекло", "Glass"), Config.t("Неон", "Neon")};
+        if (i == 0) return Config.t("Меню: ", "Menu: ") + menu[Config.menuStyle];
+        if (i == 1) return Config.themeName();
+        return Config.t("Язык: RU", "Lang: EN");
     }
 
-    private int top() {
-        return (height - H) / 2;
+    private int cellX(int i) {
+        return (width - W) / 2 + 8 + (i % 2) * 154;
+    }
+
+    private int cellY(int i) {
+        return (height - H) / 2 + 26 + (i / 2) * 21;
+    }
+
+    private int optionX(int i) {
+        return (width - W) / 2 + 8 + i * 102;
+    }
+
+    private int optionY() {
+        return (height - H) / 2 + 178;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        int x = left(), y = top();
+        int x = (width - W) / 2, y = (height - H) / 2;
         int accent = 0xFF000000 | Config.accent();
-        float progress = Math.min(1f, (System.currentTimeMillis() - openedAt) / 250f);
-        int slide = (int) ((1 - progress) * (1 - progress) * 30);
-        y += slide;
-
-        g.fill(x, y, x + W, y + H, 0xF0101018);
-        g.fill(x, y, x + W, y + 2, accent);
-        g.outline(x - 1, y - 1, W + 2, H + 2, 0x60000000 | Config.accent());
-        g.text(font, "LUMINA VISUALS", x + 12, y + 12, accent, true);
+        Style.panel(g, x, y, W, H, Config.menuStyle);
+        g.text(font, "LUMINA VISUALS", x + 10, y + 9, accent, true);
 
         Feature[] features = Feature.values();
         for (int i = 0; i < features.length; i++) {
-            int cx = x + 8 + (i % 2) * 154;
-            int cy = y + 30 + (i / 2) * ROW;
+            int cx = cellX(i), cy = cellY(i);
             boolean on = Config.on(features[i]);
-            boolean hover = inside(mouseX, mouseY, cx, cy, 150, 22);
-            g.fill(cx, cy, cx + 150, cy + 22, hover ? 0xFF262633 : 0xFF1A1A24);
-            g.text(font, features[i].title, cx + 6, cy + 7, on ? 0xFFFFFFFF : 0xFF77778A, false);
-            g.fill(cx + 130, cy + 8, cx + 144, cy + 14, on ? accent : 0xFF3A3A48);
+            cell(g, cx, cy, 150, inside(mouseX, mouseY, cx, cy, 150));
+            g.text(font, features[i].title(), cx + 6, cy + 5, on ? 0xFFFFFFFF : 0xFF9999AA, false);
+            g.fill(cx + 130, cy + 6, cx + 144, cy + 12, on ? accent : 0xFF3A3A48);
             int knob = on ? cx + 139 : cx + 129;
-            g.fill(knob, cy + 6, knob + 6, cy + 16, 0xFFFFFFFF);
+            g.fill(knob, cy + 4, knob + 6, cy + 14, 0xFFFFFFFF);
         }
+        for (int i = 0; i < 3; i++) {
+            cell(g, optionX(i), optionY(), 99, inside(mouseX, mouseY, optionX(i), optionY(), 99));
+            g.centeredText(font, option(i), optionX(i) + 49, optionY() + 5, 0xFFFFFFFF);
+        }
+        g.centeredText(font, Config.t("ЛКМ: вкл/выкл, ПКМ: настройки", "LMB: toggle, RMB: settings"),
+                width / 2, y + 201, 0xFF9999AA);
+    }
 
-        int by = y + H - 24;
-        g.text(font, "Цвет:", x + 12, by + 4, 0xFFBBBBCC, false);
-        for (int i = 0; i < Config.COLORS.length; i++) {
-            int cx = x + 48 + i * 20;
-            if (!Config.rainbow && Config.color == i) g.outline(cx - 2, by - 2, 20, 20, 0xFFFFFFFF);
-            g.fill(cx, by, cx + 16, by + 16, 0xFF000000 | Config.COLORS[i]);
-        }
-        g.fill(x + 180, by, x + 250, by + 16, Config.rainbow ? accent : 0xFF262633);
-        g.centeredText(font, "Радуга", x + 215, by + 4, 0xFFFFFFFF);
+    private void cell(GuiGraphicsExtractor g, int x, int y, int w, boolean hover) {
+        boolean glass = Config.menuStyle == 1;
+        int color = glass ? (hover ? 0xC0404048 : 0x90303038) : (hover ? 0xFF2A2A38 : 0xFF1A1A24);
+        Style.rounded(g, x, y, w, 18, color);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        int x = left(), y = top();
+        boolean right = event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
         Feature[] features = Feature.values();
         for (int i = 0; i < features.length; i++) {
-            if (inside(mx, my, x + 8 + (i % 2) * 154, y + 30 + (i / 2) * ROW, 150, 22)) {
-                Config.toggle(features[i]);
-                return true;
-            }
+            if (!inside(mx, my, cellX(i), cellY(i), 150)) continue;
+            if (right) minecraft.gui.setScreen(new SettingsScreen(this, features[i]));
+            else Config.toggle(features[i]);
+            return true;
         }
-        int by = y + H - 24;
-        for (int i = 0; i < Config.COLORS.length; i++) {
-            if (inside(mx, my, x + 48 + i * 20, by, 16, 16)) {
-                Config.color = i;
-                Config.rainbow = false;
-                Config.save();
-                return true;
-            }
-        }
-        if (inside(mx, my, x + 180, by, 70, 16)) {
-            Config.rainbow = !Config.rainbow;
+        for (int i = 0; i < 3; i++) {
+            if (!inside(mx, my, optionX(i), optionY(), 99)) continue;
+            int step = right ? -1 : 1;
+            if (i == 0) Config.menuStyle = Math.floorMod(Config.menuStyle + step, 3);
+            else if (i == 1) Config.cycleTheme(step);
+            else Config.lang = 1 - Config.lang;
             Config.save();
             return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
 
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
+    private static boolean inside(double mx, double my, int x, int y, int w) {
+        return mx >= x && mx < x + w && my >= y && my < y + 18;
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

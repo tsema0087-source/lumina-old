@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class SkyMixin {
     @ModifyVariable(method = "renderSkyDisc", at = @At("HEAD"), argsOnly = true, require = 0)
     private Vector3fc lumina$skyColor(Vector3fc original) {
-        int c = Config.SKY[Config.sky];
-        if (c < 0) return original;
+        if (!Config.on(Config.Feature.SKY)) return original;
+        int c = Config.world(Config.Opt.SKY_COLOR);
         return new Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
     }
 }

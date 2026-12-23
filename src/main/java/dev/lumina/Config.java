@@ -11,32 +11,114 @@ import java.util.Properties;
 
 public final class Config {
     public enum Feature {
-        CHINA_HAT("China Hat (вид F5)"),
-        TRAIL("Шлейф за игроком"),
-        AURA("Орбиты вокруг тебя"),
-        HIT_PARTICLES("Партиклы при ударе"),
-        JUMP_CIRCLE("Круг при прыжке"),
-        TARGET_HUD("Target HUD"),
-        WATERMARK("Водяной знак и FPS"),
-        COORDS("Координаты"),
-        KEYSTROKES("Нажатые клавиши"),
-        ARMOR("HUD брони");
+        CHINA_HAT("China Hat (F5)", "China Hat (F5)"),
+        TRAIL("Шлейф", "Trail"),
+        AURA("Орбиты (F5)", "Orbits (F5)"),
+        HIT_PARTICLES("Партиклы удара", "Hit particles"),
+        JUMP_CIRCLE("Круг при прыжке", "Jump circle"),
+        DEATH("Эффект смерти", "Death effect"),
+        TARGET_HUD("Target HUD", "Target HUD"),
+        WATERMARK("Водяной знак", "Watermark"),
+        COORDS("Координаты", "Coordinates"),
+        KEYSTROKES("Клавиши", "Keystrokes"),
+        ARMOR("HUD брони", "Armor HUD"),
+        SKY("Цвет неба", "Sky color"),
+        FOG("Туман", "Fog");
 
-        public final String title;
+        private final String ru, en;
 
-        Feature(String title) {
-            this.title = title;
+        Feature(String ru, String en) {
+            this.ru = ru;
+            this.en = en;
+        }
+
+        public String title() {
+            return t(ru, en);
         }
     }
 
-    public static final int[] COLORS = {0x8B5CF6, 0xEC4899, 0x06B6D4, 0x22C55E, 0xF59E0B, 0xEF4444};
+    // Наборы значений: "русский|english"
+    private static final String[] COLOR = {"Тема|Theme", "Фиолет|Violet", "Розовый|Pink", "Голубой|Cyan",
+            "Зелёный|Green", "Жёлтый|Yellow", "Красный|Red", "Радуга|Rainbow"};
+    private static final String[] WORLD = {"Фиолет|Violet", "Розовый|Pink", "Голубой|Blue", "Зелёный|Green",
+            "Закат|Sunset", "Красный|Red", "Ночь|Night", "Белый|White"};
+    private static final String[] SIZE = {"Маленький|Small", "Средний|Medium", "Большой|Large"};
+    private static final String[] AMOUNT = {"Мало|Few", "Средне|Medium", "Много|Many"};
+    private static final String[] TIME = {"Коротко|Short", "Средне|Medium", "Долго|Long"};
+    private static final String[] YESNO = {"Да|Yes", "Нет|No"};
+    private static final String[] HUD = {"Карточка|Card", "Тёмный|Dark", "Неон|Neon"};
+
+    public enum Opt {
+        HAT_COLOR(Feature.CHINA_HAT, "Цвет", "Color", COLOR, 0),
+        HAT_SIZE(Feature.CHINA_HAT, "Размер", "Size", SIZE, 1),
+        HAT_OPACITY(Feature.CHINA_HAT, "Плотность", "Opacity",
+                new String[]{"Прозрачная|Light", "Средняя|Medium", "Плотная|Solid"}, 1),
+        HAT_LINES(Feature.CHINA_HAT, "Контур", "Outline", YESNO, 0),
+        TRAIL_COLOR(Feature.TRAIL, "Цвет", "Color", COLOR, 0),
+        TRAIL_LENGTH(Feature.TRAIL, "Длина", "Length", TIME, 1),
+        TRAIL_HEIGHT(Feature.TRAIL, "Высота", "Height", SIZE, 1),
+        AURA_COLOR(Feature.AURA, "Цвет", "Color", COLOR, 0),
+        AURA_COUNT(Feature.AURA, "Количество", "Count", AMOUNT, 1),
+        AURA_SPEED(Feature.AURA, "Скорость", "Speed",
+                new String[]{"Медленно|Slow", "Средне|Medium", "Быстро|Fast"}, 1),
+        HIT_COLOR(Feature.HIT_PARTICLES, "Цвет", "Color", COLOR, 0),
+        HIT_SHAPE(Feature.HIT_PARTICLES, "Форма", "Shape",
+                new String[]{"Звёзды|Stars", "Сердца|Hearts", "Ромбы|Diamonds"}, 0),
+        HIT_COUNT(Feature.HIT_PARTICLES, "Количество", "Count", AMOUNT, 1),
+        HIT_SIZE(Feature.HIT_PARTICLES, "Размер", "Size", SIZE, 1),
+        JUMP_COLOR(Feature.JUMP_CIRCLE, "Цвет", "Color", COLOR, 0),
+        JUMP_SIZE(Feature.JUMP_CIRCLE, "Размер", "Size", SIZE, 1),
+        JUMP_TIME(Feature.JUMP_CIRCLE, "Длительность", "Duration", TIME, 1),
+        DEATH_TYPE(Feature.DEATH, "Эффект", "Effect",
+                new String[]{"Молния|Lightning", "Души|Souls", "Сердца|Hearts", "Взрыв|Shockwave", "Фейерверк|Firework"}, 0),
+        DEATH_COLOR(Feature.DEATH, "Цвет", "Color", COLOR, 0),
+        DEATH_SIZE(Feature.DEATH, "Размер", "Size", SIZE, 1),
+        TARGET_STYLE(Feature.TARGET_HUD, "Стиль", "Style", HUD, 0),
+        TARGET_HOLD(Feature.TARGET_HUD, "Задержка", "Hide delay",
+                new String[]{"Сразу|Instant", "1 сек|1 s", "2 сек|2 s", "3 сек|3 s", "5 сек|5 s"}, 0),
+        TARGET_POS(Feature.TARGET_HUD, "Позиция", "Position",
+                new String[]{"Справа|Right", "Снизу|Bottom", "Сверху|Top"}, 0),
+        WATERMARK_STYLE(Feature.WATERMARK, "Стиль", "Style", HUD, 1),
+        COORDS_STYLE(Feature.COORDS, "Стиль", "Style", HUD, 1),
+        KEYS_COLOR(Feature.KEYSTROKES, "Цвет", "Color", COLOR, 0),
+        ARMOR_SIDE(Feature.ARMOR, "Сторона", "Side", new String[]{"Справа|Right", "Слева|Left"}, 0),
+        SKY_COLOR(Feature.SKY, "Цвет", "Color", WORLD, 0),
+        FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
+        FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
+                new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
+
+        public final Feature feature;
+        private final String ru, en;
+        private final String[] values;
+        private final int def;
+
+        Opt(Feature feature, String ru, String en, String[] values, int def) {
+            this.feature = feature;
+            this.ru = ru;
+            this.en = en;
+            this.values = values;
+            this.def = def;
+        }
+
+        public String label() {
+            String[] v = values[get(this)].split("\\|");
+            return t(ru, en) + ": " + t(v[0], v[1]);
+        }
+    }
+
+    private static final int[] COLORS = {0x8B5CF6, 0xEC4899, 0x06B6D4, 0x22C55E, 0xF59E0B, 0xEF4444};
+    private static final int[] WORLD_COLORS = {0x8B5CF6, 0xF472B6, 0x0EA5E9, 0x16A34A, 0xF97316, 0xB91C1C, 0x05050A, 0xE5E7EB};
     private static final boolean[] ENABLED = new boolean[Feature.values().length];
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumina.properties");
-    public static int color = 0;
-    public static boolean rainbow = false;
+    private static final int[] VALUES = new int[Opt.values().length];
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumina-v3.properties");
+    public static int color, menuStyle, lang;
 
     static {
-        for (int i = 0; i < ENABLED.length; i++) ENABLED[i] = true;
+        for (Opt o : Opt.values()) VALUES[o.ordinal()] = o.def;
+    }
+
+    public static String t(String ru, String en) {
+        return lang == 0 ? ru : en;
     }
 
     public static boolean on(Feature f) {
@@ -48,11 +130,44 @@ public final class Config {
         save();
     }
 
-    /** Акцентный цвет без альфа-канала. */
-    public static int accent() {
-        if (!rainbow) return COLORS[color];
-        float hue = (System.currentTimeMillis() % 4000L) / 4000f;
+    public static int get(Opt o) {
+        return VALUES[o.ordinal()];
+    }
+
+    public static void cycle(Opt o, int step) {
+        VALUES[o.ordinal()] = Math.floorMod(get(o) + step, o.values.length);
+        save();
+    }
+
+    public static String themeName() {
+        String[] v = COLOR[color + 1].split("\\|");
+        return t("Цвет: ", "Color: ") + t(v[0], v[1]);
+    }
+
+    public static void cycleTheme(int step) {
+        color = Math.floorMod(color + step, COLORS.length + 1);
+        save();
+    }
+
+    private static int rainbow(float shift) {
+        float hue = (System.currentTimeMillis() % 4000L) / 4000f + shift;
         return java.awt.Color.HSBtoRGB(hue, 0.65f, 1f) & 0xFFFFFF;
+    }
+
+    /** Цвет темы без альфа-канала. */
+    public static int accent() {
+        return color < COLORS.length ? COLORS[color] : rainbow(0f);
+    }
+
+    /** Цвет функции; shift сдвигает оттенок радуги. */
+    public static int color(Opt o, float shift) {
+        int i = get(o);
+        if (i == 0) return color < COLORS.length ? COLORS[color] : rainbow(shift);
+        return i <= COLORS.length ? COLORS[i - 1] : rainbow(shift);
+    }
+
+    public static int world(Opt o) {
+        return WORLD_COLORS[get(o)];
     }
 
     public static void load() {
@@ -61,10 +176,15 @@ public final class Config {
         try (Reader r = Files.newBufferedReader(FILE)) {
             p.load(r);
             for (Feature f : Feature.values()) {
-                ENABLED[f.ordinal()] = Boolean.parseBoolean(p.getProperty(f.name(), "true"));
+                ENABLED[f.ordinal()] = Boolean.parseBoolean(p.getProperty(f.name(), "false"));
             }
-            color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
-            rainbow = Boolean.parseBoolean(p.getProperty("rainbow", "false"));
+            for (Opt o : Opt.values()) {
+                int v = Integer.parseInt(p.getProperty(o.name(), String.valueOf(o.def)));
+                VALUES[o.ordinal()] = Math.floorMod(v, o.values.length);
+            }
+            color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length + 1);
+            menuStyle = Math.floorMod(Integer.parseInt(p.getProperty("menuStyle", "0")), 3);
+            lang = Math.floorMod(Integer.parseInt(p.getProperty("lang", "0")), 2);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Lumina] config load failed: " + e);
         }
@@ -73,8 +193,10 @@ public final class Config {
     public static void save() {
         Properties p = new Properties();
         for (Feature f : Feature.values()) p.setProperty(f.name(), String.valueOf(on(f)));
+        for (Opt o : Opt.values()) p.setProperty(o.name(), String.valueOf(get(o)));
         p.setProperty("color", String.valueOf(color));
-        p.setProperty("rainbow", String.valueOf(rainbow));
+        p.setProperty("menuStyle", String.valueOf(menuStyle));
+        p.setProperty("lang", String.valueOf(lang));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Lumina");
         } catch (IOException e) {
