@@ -10,6 +10,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /** Все эффекты клиентские: их видишь только ты. */
 public final class Effects {
     public static LivingEntity target;
@@ -55,6 +58,8 @@ public final class Effects {
         }
         if (target != null && (!target.isAlive() || target.level() != level)) target = null;
 
+        deaths(player, level);
+
         double x = player.getX(), y = player.getY(), z = player.getZ();
         boolean thirdPerson = !mc.options.getCameraType().isFirstPerson();
         boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.003;
@@ -88,6 +93,45 @@ public final class Effects {
             }
         }
         wasOnGround = onGround;
+    }
+
+    private static final Set<Integer> dead = new HashSet<>();
+
+    private static void deaths(LocalPlayer player, ClientLevel level) {
+        Set<Integer> now = new HashSet<>();
+        for (Entity e : level.entitiesForRendering()) {
+            if (!(e instanceof LivingEntity living) || e == player || !living.isDeadOrDying()) continue;
+            now.add(e.getId());
+            if (Config.death > 0 && !dead.contains(e.getId())) deathEffect(level, living);
+        }
+        dead.clear();
+        dead.addAll(now);
+    }
+
+    /** 1 молния, 2 души, 3 сердца, 4 взрыв, 5 фейерверк. */
+    private static void deathEffect(ClientLevel level, LivingEntity e) {
+        double x = e.getX(), y = e.getY(), z = e.getZ(), h = e.getBbHeight();
+        if (Config.death == 1) {
+            double ox = 0, oz = 0;
+            for (int i = 0; i < 80; i++) {
+                if (i % 8 == 0) {
+                    ox = (Math.random() - 0.5) * 0.8;
+                    oz = (Math.random() - 0.5) * 0.8;
+                }
+                add(level, ParticleTypes.ELECTRIC_SPARK, x + ox, y + i * 0.1, z + oz);
+                add(level, ParticleTypes.END_ROD, x + ox, y + i * 0.1, z + oz);
+            }
+        } else if (Config.death == 4) {
+            add(level, ParticleTypes.EXPLOSION, x, y + h / 2, z);
+        } else {
+            ParticleOptions type = Config.death == 2 ? ParticleTypes.SOUL
+                    : Config.death == 3 ? ParticleTypes.HEART : ParticleTypes.FIREWORK;
+            for (int i = 0; i < 40; i++) {
+                level.addParticle(type, x + (Math.random() - 0.5), y + Math.random() * h,
+                        z + (Math.random() - 0.5), (Math.random() - 0.5) * 0.3,
+                        Math.random() * 0.2, (Math.random() - 0.5) * 0.3);
+            }
+        }
     }
 
     private static DustParticleOptions dust(float scale) {

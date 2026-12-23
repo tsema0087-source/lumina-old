@@ -11,32 +11,40 @@ import java.util.Properties;
 
 public final class Config {
     public enum Feature {
-        CHINA_HAT("China Hat (вид F5)"),
-        TRAIL("Шлейф за игроком"),
-        AURA("Орбиты вокруг тебя"),
-        HIT_PARTICLES("Партиклы при ударе"),
-        JUMP_CIRCLE("Круг при прыжке"),
-        TARGET_HUD("Target HUD"),
-        WATERMARK("Водяной знак и FPS"),
-        COORDS("Координаты"),
-        KEYSTROKES("Нажатые клавиши"),
-        ARMOR("HUD брони");
+        CHINA_HAT("China Hat (F5)", "China Hat (F5)"),
+        TRAIL("Шлейф", "Trail"),
+        AURA("Орбиты (F5)", "Orbits (F5)"),
+        HIT_PARTICLES("Партиклы удара", "Hit particles"),
+        JUMP_CIRCLE("Круг при прыжке", "Jump circle"),
+        TARGET_HUD("Target HUD", "Target HUD"),
+        WATERMARK("Водяной знак и FPS", "Watermark and FPS"),
+        COORDS("Координаты", "Coordinates"),
+        KEYSTROKES("Клавиши", "Keystrokes"),
+        ARMOR("HUD брони", "Armor HUD"),
+        TITLE_MENU("Главное меню", "Main menu");
 
-        public final String title;
+        private final String ru, en;
 
-        Feature(String title) {
-            this.title = title;
+        Feature(String ru, String en) {
+            this.ru = ru;
+            this.en = en;
+        }
+
+        public String title() {
+            return Config.t(ru, en);
         }
     }
 
     public static final int[] COLORS = {0x8B5CF6, 0xEC4899, 0x06B6D4, 0x22C55E, 0xF59E0B, 0xEF4444};
-    private static final boolean[] ENABLED = new boolean[Feature.values().length];
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumina.properties");
-    public static int color = 0;
-    public static boolean rainbow = false;
+    public static final int[] SKY = {-1, 0x8B5CF6, 0xF472B6, 0x0EA5E9, 0x16A34A, 0xF97316, 0xB91C1C, 0x05050A};
 
-    static {
-        for (int i = 0; i < ENABLED.length; i++) ENABLED[i] = true;
+    private static final boolean[] ENABLED = new boolean[Feature.values().length];
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumina-v2.properties");
+
+    public static int color, menuStyle, hudStyle, sky, death, lang;
+
+    public static String t(String ru, String en) {
+        return lang == 0 ? ru : en;
     }
 
     public static boolean on(Feature f) {
@@ -48,9 +56,8 @@ public final class Config {
         save();
     }
 
-    /** Акцентный цвет без альфа-канала. */
     public static int accent() {
-        if (!rainbow) return COLORS[color];
+        if (color < COLORS.length) return COLORS[color];
         float hue = (System.currentTimeMillis() % 4000L) / 4000f;
         return java.awt.Color.HSBtoRGB(hue, 0.65f, 1f) & 0xFFFFFF;
     }
@@ -61,20 +68,32 @@ public final class Config {
         try (Reader r = Files.newBufferedReader(FILE)) {
             p.load(r);
             for (Feature f : Feature.values()) {
-                ENABLED[f.ordinal()] = Boolean.parseBoolean(p.getProperty(f.name(), "true"));
+                ENABLED[f.ordinal()] = Boolean.parseBoolean(p.getProperty(f.name(), "false"));
             }
-            color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
-            rainbow = Boolean.parseBoolean(p.getProperty("rainbow", "false"));
+            color = read(p, "color", COLORS.length + 1);
+            menuStyle = read(p, "menuStyle", 3);
+            hudStyle = read(p, "hudStyle", 3);
+            sky = read(p, "sky", SKY.length);
+            death = read(p, "death", 6);
+            lang = read(p, "lang", 2);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Lumina] config load failed: " + e);
         }
+    }
+
+    private static int read(Properties p, String key, int size) {
+        return Math.floorMod(Integer.parseInt(p.getProperty(key, "0")), size);
     }
 
     public static void save() {
         Properties p = new Properties();
         for (Feature f : Feature.values()) p.setProperty(f.name(), String.valueOf(on(f)));
         p.setProperty("color", String.valueOf(color));
-        p.setProperty("rainbow", String.valueOf(rainbow));
+        p.setProperty("menuStyle", String.valueOf(menuStyle));
+        p.setProperty("hudStyle", String.valueOf(hudStyle));
+        p.setProperty("sky", String.valueOf(sky));
+        p.setProperty("death", String.valueOf(death));
+        p.setProperty("lang", String.valueOf(lang));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Lumina");
         } catch (IOException e) {
