@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 
@@ -21,11 +20,7 @@ public class Lumina implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.consumeClick()) {
-                if (mc.gui.screen() == null) mc.gui.setScreen(new MenuScreen(null));
-            }
-            if (Config.on(Config.Feature.TITLE_MENU) && mc.gui.screen() != null
-                    && mc.gui.screen().getClass() == TitleScreen.class) {
-                mc.gui.setScreen(new LuminaTitleScreen());
+                if (mc.gui.screen() == null) mc.gui.setScreen(new MenuScreen());
             }
             Effects.tick(mc);
         });

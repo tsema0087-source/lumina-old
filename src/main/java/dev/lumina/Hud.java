@@ -6,7 +6,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,39 +57,37 @@ public final class Hud {
     }
 
     private static void target(GuiGraphicsExtractor g, Minecraft mc, LivingEntity t, int x, int y) {
-        int style = Config.hudStyle;
-        String name = t.getName().getString();
-        int width = Math.max(130, 49 + mc.font.width(name) + 6);
-        Style.panel(g, x, y, width, 52, style == 0 ? 1 : style == 1 ? 0 : 2);
-        int text = 0xFFFFFFFF;
+        rounded(g, x, y, 126, 42, 0x80D9DDD5);
 
-        // Аватарка: лицо игрока или 3D-модель моба
-        Style.rounded(g, x + 5, y + 6, 40, 40, 0x70202028);
         if (t instanceof AbstractClientPlayer player) {
-            PlayerFaceExtractor.extractRenderState(g, player.getSkin(), x + 9, y + 10, 32);
+            PlayerFaceExtractor.extractRenderState(g, player.getSkin(), x + 5, y + 5, 32);
         } else {
-            int size = (int) Math.max(4f, 32f / Math.max(t.getBbHeight(), t.getBbWidth() * 1.3f));
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 5, y + 6, x + 45, y + 46,
-                    size, 0.0625f, x + 5f, y + 20f, t);
+            String letter = mc.font.plainSubstrByWidth(t.getName().getString(), 12);
+            rounded(g, x + 5, y + 5, 32, 32, 0xC0303038);
+            g.centeredText(mc.font, letter, x + 21, y + 17, 0xFFFFFFFF);
         }
 
-        g.text(mc.font, name, x + 49, y + 6, text, true);
-
-        int slotX = x + 49;
+        int slotX = x + 43;
         for (EquipmentSlot slot : ARMOR) {
-            Style.rounded(g, slotX, y + 18, 18, 18, 0x70F4F4F4);
+            rounded(g, slotX, y + 6, 18, 18, 0xA0F4F4F4);
             ItemStack stack = t.getItemBySlot(slot);
-            if (!stack.isEmpty()) g.item(stack, slotX + 1, y + 19);
+            if (!stack.isEmpty()) g.item(stack, slotX + 1, y + 7);
             slotX += 20;
         }
 
         float health = Math.clamp(t.getHealth() / t.getMaxHealth(), 0f, 1f);
         shownHealth += (health - shownHealth) * 0.1f;
-        int bar = width - 55;
-        Style.rounded(g, x + 49, y + 40, bar, 7, 0xFF45454A);
-        int filled = (int) (bar * shownHealth);
-        int fill = style == 0 ? 0xFFE81E1E : 0xFF000000 | Config.accent();
-        if (filled > 4) Style.rounded(g, x + 49, y + 40, filled, 7, fill);
+        rounded(g, x + 43, y + 29, 78, 7, 0xFF45454A);
+        int filled = (int) (78 * shownHealth);
+        if (filled > 2) rounded(g, x + 43, y + 29, filled, 7, 0xFFE81E1E);
+    }
+
+    private static void rounded(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+        g.fill(x + 2, y, x + w - 2, y + 1, color);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+        g.fill(x, y + 2, x + w, y + h - 2, color);
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+        g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
     }
 
     private static void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label,
