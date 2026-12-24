@@ -29,7 +29,8 @@ public final class Config {
         SPEED("Спидометр", "Speedometer"),
         HAND_POS("Положение рук", "Hand position"),
         STRETCH("Растяг экрана", "Screen stretch"),
-        AUTO_SPRINT("Автоспринт", "Auto sprint");
+        AUTO_SPRINT("Автоспринт", "Auto sprint"),
+        MECHANISMS("Механизмы (соло)", "Redstone (solo)");
 
         private final String ru, en;
 
@@ -111,6 +112,8 @@ public final class Config {
         HAND_LEFT_Y(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 10),
         HAND_LEFT_Z(Feature.HAND_POS, "Левая: дальше", "Left: depth", SHIFT, 10),
         STRETCH_WIDTH(Feature.STRETCH, "Ширина обзора", "View width", RATIO, 3),
+        MECHANISM_RADIUS(Feature.MECHANISMS, "Радиус", "Radius",
+                new String[]{"8 блоков|8 blocks", "16 блоков|16 blocks", "24 блока|24 blocks"}, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
