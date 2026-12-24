@@ -25,6 +25,8 @@ public class LuminaTitleScreen extends Screen {
                 Config.t("Выйти из игры", "Quit game")};
     }
 
+    private final float[] hovers = new float[5];
+
     private int buttonY(int i) {
         return height / 2 - 30 + i * 24;
     }
@@ -62,23 +64,36 @@ public class LuminaTitleScreen extends Screen {
         }
         g.fill(0, horizon, width, horizon + 1, solid);
 
+        // мерцающие звёзды
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 70; i++) {
+            int px = (int) (i * 197L % Math.max(1, width));
+            int py = (int) (i * 89L % Math.max(1, horizon - 10));
+            int alpha = 60 + (int) (150 * Math.abs(Math.sin(now / 900.0 + i)));
+            g.fill(px, py, px + 1, py + 1, alpha << 24 | 0xFFFFFF);
+        }
+
         int bx = buttonX();
+        Style.window(g, bx - 12, height / 2 - 88, 194, 180, Config.menuStyle);
         g.pose().pushMatrix();
         g.pose().translate(bx, height / 2f - 76);
         g.pose().scale(3.5f, 3.5f);
         g.text(font, "LUMINA", 1, 1, solid, false);
         g.text(font, "LUMINA", 0, 0, 0xFFFFFFFF, false);
         g.pose().popMatrix();
-        g.text(font, "VISUALS // 26.3", bx, height / 2 - 44, solid, true);
+        g.text(font, "VISUALS // 26.3", bx, height / 2 - 46, Style.accent2(), true);
 
         String[] names = buttons();
         for (int i = 0; i < names.length; i++) {
             int y = buttonY(i);
-            boolean hover = inside(mouseX, mouseY, bx, y);
-            int shift = hover ? 8 : 0;
-            g.fill(bx, y, bx + 160 + shift, y + 20, hover ? 0xC0000000 | accent : 0xA0090A0F);
-            g.fill(bx, y, bx + 3, y + 20, solid);
-            g.text(font, names[i], bx + 12 + shift, y + 6, 0xFFFFFFFF, true);
+            hovers[i] += ((inside(mouseX, mouseY, bx, y) ? 1f : 0f) - hovers[i]) * 0.2f;
+            float h = hovers[i];
+            Style.round(g, bx, y, 170, 20, Style.radius(), Style.mix(0x18FFFFFF, 0x30FFFFFF, h));
+            if (h > 0.02f) {
+                Style.gradient(g, bx, y, 170, 20, Style.radius(),
+                        (int) (230 * h) << 24 | accent, (int) (230 * h) << 24 | Style.accent2() & 0xFFFFFF);
+            }
+            g.text(font, names[i], bx + 10 + (int) (8 * h), y + 6, 0xFFFFFFFF, true);
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
@@ -119,7 +134,7 @@ public class LuminaTitleScreen extends Screen {
     }
 
     private static boolean inside(double mx, double my, int x, int y) {
-        return mx >= x && mx < x + 160 && my >= y && my < y + 20;
+        return mx >= x && mx < x + 170 && my >= y && my < y + 20;
     }
 
     @Override

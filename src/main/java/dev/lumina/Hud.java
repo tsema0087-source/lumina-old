@@ -3,7 +3,6 @@ package dev.lumina;
 import dev.lumina.Config.Feature;
 import dev.lumina.Config.Opt;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
@@ -28,19 +27,6 @@ public final class Hud {
         if (Config.on(Feature.WATERMARK)) {
             watermark(g, mc);
         }
-        if (Config.on(Feature.COORDS)) {
-            label(g, mc, String.format("XYZ %.1f / %.1f / %.1f",
-                    mc.player.getX(), mc.player.getY(), mc.player.getZ()), 26, Config.get(Opt.COORDS_STYLE));
-        }
-        if (Config.on(Feature.KEYSTROKES)) {
-            int keys = 0xFF000000 | Config.color(Opt.KEYS_COLOR, 0f);
-            int x = 6, y = h - 70;
-            key(g, mc, mc.options.keyUp, "W", x + 22, y, 20, keys);
-            key(g, mc, mc.options.keyLeft, "A", x, y + 22, 20, keys);
-            key(g, mc, mc.options.keyDown, "S", x + 22, y + 22, 20, keys);
-            key(g, mc, mc.options.keyRight, "D", x + 44, y + 22, 20, keys);
-            key(g, mc, mc.options.keyJump, "SPACE", x, y + 44, 64, keys);
-        }
         if (Config.on(Feature.ARMOR)) {
             int y = h / 2 - 36;
             int ax = Config.get(Opt.ARMOR_SIDE) == 0 ? w - 22 : 6;
@@ -57,10 +43,6 @@ public final class Hud {
         if (Config.on(Feature.TARGET_HUD) && t != null && !(mc.gui.screen() instanceof ChatScreen)) {
             int width = targetWidth(mc, t);
             target(g, mc, t, targetX(w, width), targetY(h));
-        }
-        if (Config.on(Feature.SPEED)) {
-            String text = String.format("%.1f %s", Visuals.speed, Config.t("бл/с", "b/s"));
-            label(g, mc, text, 48, Config.get(Opt.SPEED_STYLE));
         }
         long now = System.currentTimeMillis();
         long hit = now - Visuals.lastHit;
@@ -186,11 +168,6 @@ public final class Hud {
         }
     }
 
-    private static void label(GuiGraphicsExtractor g, Minecraft mc, String text, int y, int style) {
-        Style.panel(g, 5, y, mc.font.width(text) + 14, 18, style == 0 ? 1 : style == 1 ? 0 : 2);
-        g.text(mc.font, text, 12, y + 5, 0xFFFFFFFF, true);
-    }
-
     private static void target(GuiGraphicsExtractor g, Minecraft mc, LivingEntity t, int x, int y) {
         int style = Config.get(Opt.TARGET_STYLE);
         String name = t.getName().getString();
@@ -230,12 +207,5 @@ public final class Hud {
         int filled = (int) (bar * shownHealth);
         int fill = style == 0 ? 0xFFE81E1E : 0xFF000000 | Config.accent();
         if (filled > 4) Style.rounded(g, x + 49, y + 40, filled, 7, fill);
-    }
-
-    private static void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label,
-                            int x, int y, int width, int accent) {
-        Style.panel(g, x, y, width, 20, 0);
-        if (key.isDown()) Style.glassFill(g, x, y, width, 20, 10, accent, accent & 0x90FFFFFF);
-        g.centeredText(mc.font, label, x + width / 2, y + 6, 0xFFFFFFFF);
     }
 }

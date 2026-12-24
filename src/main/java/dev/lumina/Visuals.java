@@ -35,7 +35,6 @@ public final class Visuals {
     public record Damage(float amount, long born, int offset) {}
     public static final List<Damage> damage = new ArrayList<>();
     public static long lastHit;
-    public static double speed;
     private static LivingEntity watched;
     private static float watchedHealth;
 
@@ -101,9 +100,6 @@ public final class Visuals {
             target = null;
         }
         if (target != null && !target.isAlive()) target = null;
-
-        double dx = player.getDeltaMovement().x, dz = player.getDeltaMovement().z;
-        speed = Math.sqrt(dx * dx + dz * dz) * 20;
 
         // урон считаем по изменению здоровья того, кого ты ударил
         if (watched != null) {
