@@ -15,7 +15,7 @@ public final class Config {
         TRAIL("Шлейф", "Trail"),
         AURA("Орбиты (F5)", "Orbits (F5)"),
         HIT_PARTICLES("Партиклы удара", "Hit particles"),
-        JUMP_CIRCLE("Круг при прыжке", "Jump circle"),
+        JUMP_CIRCLE("Прыжок-круг", "Jump circle"),
         DEATH("Эффект смерти", "Death effect"),
         TARGET_HUD("Target HUD", "Target HUD"),
         WATERMARK("Водяной знак", "Watermark"),
@@ -24,13 +24,12 @@ public final class Config {
         ARMOR("HUD брони", "Armor HUD"),
         SKY("Цвет неба", "Sky color"),
         FOG("Туман", "Fog"),
-        HIT_MARKER("Маркер попадания", "Hit marker"),
+        HIT_MARKER("Хитмаркер", "Hit marker"),
         DAMAGE("Цифры урона", "Damage numbers"),
         SPEED("Спидометр", "Speedometer"),
         HAND_POS("Положение рук", "Hand position"),
         STRETCH("Растяг экрана", "Screen stretch"),
-        AUTO_SPRINT("Автоспринт", "Auto sprint"),
-        MECHANISMS("Механизмы (соло)", "Redstone (solo)");
+        AUTO_SPRINT("Автоспринт", "Auto sprint");
 
         private final String ru, en;
 
@@ -53,7 +52,7 @@ public final class Config {
     private static final String[] AMOUNT = {"Мало|Few", "Средне|Medium", "Много|Many"};
     private static final String[] TIME = {"Коротко|Short", "Средне|Medium", "Долго|Long"};
     private static final String[] YESNO = {"Да|Yes", "Нет|No"};
-    private static final String[] HUD = {"Карточка|Card", "Тёмный|Dark", "Неон|Neon"};
+    private static final String[] HUD = {"Графит|Slate", "Чёрный|Black", "Контур|Outline"};
 
     private static final String[] SHIFT = range(-50, 50, 5, "");
     private static final String[] RATIO = range(60, 140, 5, "%");
@@ -112,8 +111,6 @@ public final class Config {
         HAND_LEFT_Y(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 10),
         HAND_LEFT_Z(Feature.HAND_POS, "Левая: дальше", "Left: depth", SHIFT, 10),
         STRETCH_WIDTH(Feature.STRETCH, "Ширина обзора", "View width", RATIO, 3),
-        MECHANISM_RADIUS(Feature.MECHANISMS, "Радиус", "Radius",
-                new String[]{"8 блоков|8 blocks", "16 блоков|16 blocks", "24 блока|24 blocks"}, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);

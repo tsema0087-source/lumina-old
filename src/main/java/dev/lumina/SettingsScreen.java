@@ -50,7 +50,8 @@ public class SettingsScreen extends Screen {
         g.centeredText(font, feature.title(), width / 2, y + 10, 0xFF000000 | Config.accent());
         for (int i = 0; i < options.size() + 2; i++) {
             boolean hover = inside(mouseX, mouseY, i);
-            Style.cell(g, x + 8, rowY(i), 184, 19, hover);
+            g.fill(x + 8, rowY(i), x + 192, rowY(i) + 19, hover ? 0x50FFFFFF : 0x20FFFFFF);
+            g.fill(x + 8, rowY(i), x + 10, rowY(i) + 19, 0xFF000000 | Config.accent());
             if (i < options.size() && options.get(i).slider()) {
                 Opt o = options.get(i);
                 if (o == dragged) slide(o, mouseX);

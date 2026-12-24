@@ -32,13 +32,9 @@ public class Lumina implements ClientModInitializer {
                 mc.gui.setScreen(new LuminaTitleScreen());
             }
             Visuals.tick(mc);
-            Mechanisms.tick(mc);
         });
 
-        LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
-            Visuals.render();
-            Mechanisms.render();
-        });
+        LevelRenderEvents.BEFORE_GIZMOS.register(context -> Visuals.render());
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;

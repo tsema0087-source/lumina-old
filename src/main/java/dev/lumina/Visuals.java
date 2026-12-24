@@ -39,6 +39,12 @@ public final class Visuals {
     private static LivingEntity watched;
     private static float watchedHealth;
 
+    // тот, кого ты бил последним: на серверах он часто исчезает без анимации смерти
+    private static LivingEntity victim;
+    private static Vec3 victimPos;
+    private static boolean victimHidden;
+    private static long victimTime;
+
     public static LivingEntity target;
     private static int targetTicks;
     private static boolean wasOnGround = true;
@@ -54,6 +60,10 @@ public final class Visuals {
             target = living;
             targetTicks = holdTicks();
             lastHit = now();
+            victim = living;
+            victimPos = living.position();
+            victimHidden = living.isInvisible();
+            victimTime = now();
             if (watched != living) {
                 watched = living;
                 watchedHealth = living.getHealth();
@@ -80,6 +90,7 @@ public final class Visuals {
             trail.clear();
             dead.clear();
             target = null;
+            victim = null;
         }
         if (player == null || mc.level == null || mc.isPaused()) return;
 
@@ -116,10 +127,13 @@ public final class Visuals {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity living) || e == player || !living.isDeadOrDying()) continue;
             current.add(e.getId());
-            if (Config.on(Feature.DEATH) && !dead.contains(e.getId())) death(living);
+            if (Config.on(Feature.DEATH) && !dead.contains(e.getId())) {
+                death(living.position(), living.getBbHeight());
+            }
         }
         dead.clear();
         dead.addAll(current);
+        checkVictim(player);
 
         boolean onGround = player.onGround();
         if (Config.on(Feature.JUMP_CIRCLE) && wasOnGround && !onGround && player.getDeltaMovement().y > 0) {
@@ -131,12 +145,33 @@ public final class Visuals {
         wasOnGround = onGround;
     }
 
-    private static void death(LivingEntity e) {
+    /** Убийство на сервере: жертва пропала, стала невидимой или её телепортировало сразу после удара. */
+    private static void checkVictim(LocalPlayer player) {
+        if (victim == null) return;
+        if (dead.contains(victim.getId()) || now() - victimTime > 3000) {
+            victim = null;
+            return;
+        }
+        boolean gone = victim.isRemoved()
+                || (!victimHidden && victim.isInvisible())
+                || victim.position().distanceToSqr(victimPos) > 64;
+        if (!gone) {
+            victimPos = victim.position();
+            return;
+        }
+        // далеко от тебя это скорее выход из прорисовки, чем убийство
+        if (Config.on(Feature.DEATH) && player.position().distanceToSqr(victimPos) < 144) {
+            death(victimPos, victim.getBbHeight());
+        }
+        if (target == victim) target = null;
+        victim = null;
+    }
+
+    private static void death(Vec3 base, double height) {
         int type = Config.get(Opt.DEATH_TYPE);
         double k = new double[]{0.7, 1.0, 1.5}[Config.get(Opt.DEATH_SIZE)];
         int color = Config.color(Opt.DEATH_COLOR, 0);
-        Vec3 base = e.position();
-        Vec3 mid = base.add(0, e.getBbHeight() / 2, 0);
+        Vec3 mid = base.add(0, height / 2, 0);
         long now = now();
         if (type == 0) {
             for (int b = 0; b < 3; b++) {
@@ -148,7 +183,7 @@ public final class Visuals {
             rings.add(new Ring(base.add(0, 0.05, 0), 2.0 * k, now, 700, color));
         } else if (type == 3) {
             for (int i = 0; i < 3; i++) {
-                rings.add(new Ring(base.add(0, 0.1 + i * e.getBbHeight() / 2, 0), (2.5 + i) * k, now, 900, color));
+                rings.add(new Ring(base.add(0, 0.1 + i * height / 2, 0), (2.5 + i) * k, now, 900, color));
             }
         }
         int count = type == 4 ? 70 : type == 0 ? 20 : 30;
@@ -168,7 +203,7 @@ public final class Visuals {
                 gravity = 2.0;
             }
             int c = type == 4 ? Config.color(Opt.DEATH_COLOR, i / (float) count) : color;
-            bits.add(new Bit(mid.add(rnd(0.5), rnd(e.getBbHeight() / 2), rnd(0.5)), v, gravity, now,
+            bits.add(new Bit(mid.add(rnd(0.5), rnd(height / 2), rnd(0.5)), v, gravity, now,
                     life, shape, 0.13 * k, c));
         }
     }

@@ -8,119 +8,111 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final int W = 360, H = 190, SIDE = 92;
-    private static final Feature[][] TABS = {
+    private static final int CW = 92, GAP = 3, HEAD = 22, ROW = 18, TOTAL = CW * 5 + GAP * 4;
+    private static final Feature[][] COLUMNS = {
             {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE, Feature.AUTO_SPRINT},
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH},
             {Feature.WATERMARK, Feature.COORDS, Feature.KEYSTROKES, Feature.ARMOR, Feature.SPEED},
-            {Feature.SKY, Feature.FOG, Feature.STRETCH, Feature.MECHANISMS},
-            {Feature.HAND_POS},
-            {}};
-    private static int tab;
+            {Feature.SKY, Feature.FOG, Feature.STRETCH},
+            {Feature.HAND_POS}};
     private final Screen parent;
+    private final long opened = System.currentTimeMillis();
 
     public MenuScreen(Screen parent) {
         super(Component.literal("Lumina"));
         this.parent = parent;
     }
 
-    private String tabName(int i) {
-        String[] ru = {"Игрок", "Бой", "Интерфейс", "Мир", "Руки", "Настройки"};
-        String[] en = {"Player", "Combat", "HUD", "World", "Hands", "Settings"};
+    private String columnName(int i) {
+        String[] ru = {"ИГРОК", "БОЙ", "HUD", "МИР", "ПРОЧЕЕ"};
+        String[] en = {"PLAYER", "COMBAT", "HUD", "WORLD", "MISC"};
         return Config.t(ru[i], en[i]);
     }
 
-    private int rows() {
-        return tab == TABS.length - 1 ? 3 : TABS[tab].length;
-    }
-
     private String option(int i) {
-        String[] menu = {Config.t("Стекло", "Glass"), Config.t("Матовое", "Frost"), Config.t("Неон", "Neon")};
-        if (i == 0) return Config.t("Стиль меню: ", "Menu style: ") + menu[Config.menuStyle];
+        String[] style = {Config.t("Чёрный", "Black"), Config.t("Графит", "Slate"), Config.t("Контур", "Outline")};
+        if (i == 0) return style[Config.menuStyle];
         if (i == 1) return Config.themeName();
-        return Config.t("Язык: Русский", "Language: English");
+        return Config.t("Язык: RU", "Lang: EN");
     }
 
-    private int left() {
-        return (width - W) / 2;
+    // на маленьких экранах меню уменьшается целиком
+    private float scale() {
+        return Math.min(1f, (width - 8f) / TOTAL);
     }
 
-    private int top() {
-        return (height - H) / 2;
+    private int startX() {
+        return (int) ((width / scale() - TOTAL) / 2);
     }
 
-    private int rowY(int i) {
-        return top() + 32 + i * 26;
+    private int startY() {
+        return (int) ((height / scale() - 170) / 2);
     }
 
-    private int tabY(int i) {
-        return top() + 32 + i * 26;
+    private int rows(int column) {
+        return COLUMNS[column].length + (column == 4 ? 3 : 0);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        int x = left(), y = top();
+        float scale = scale();
+        double mx = mouseX / scale, my = mouseY / scale;
         int accent = 0xFF000000 | Config.accent();
-        Style.panel(g, x, y, W, H, Config.menuStyle);
-        g.text(font, "LUMINA", x + 14, y + 12, accent, true);
-        g.text(font, tabName(tab), x + SIDE + 10, y + 12, 0xFFFFFFFF, true);
-        g.fill(x + SIDE, y + 10, x + SIDE + 1, y + H - 10, 0x40FFFFFF);
+        g.fill(0, 0, width, height, 0x70000000);
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
 
-        for (int i = 0; i < TABS.length; i++) {
-            boolean hover = inside(mouseX, mouseY, x + 8, tabY(i), SIDE - 16);
-            if (i == tab || hover) Style.cell(g, x + 8, tabY(i), SIDE - 16, 22, i == tab);
-            g.text(font, tabName(i), x + 16, tabY(i) + 7, i == tab ? 0xFFFFFFFF : 0xFFB4B8C8, true);
-        }
+        for (int c = 0; c < COLUMNS.length; c++) {
+            // колонки по очереди падают сверху при открытии
+            float t = Math.clamp((System.currentTimeMillis() - opened - c * 50) / 220f, 0f, 1f);
+            int x = startX() + c * (CW + GAP);
+            int y = startY() - (int) ((1 - t) * (1 - t) * 80);
+            int h = HEAD + rows(c) * ROW + 3;
+            Style.panel(g, x, y, CW, h, Config.menuStyle);
+            g.fill(x, y, x + CW, y + 2, accent);
+            g.centeredText(font, columnName(c), x + CW / 2, y + 8, 0xFFFFFFFF);
 
-        int cx = x + SIDE + 10, cw = W - SIDE - 20;
-        for (int i = 0; i < rows(); i++) {
-            int cy = rowY(i);
-            Style.cell(g, cx, cy, cw, 22, inside(mouseX, mouseY, cx, cy, cw));
-            if (tab == TABS.length - 1) {
-                g.centeredText(font, option(i), cx + cw / 2, cy + 7, 0xFFFFFFFF);
-                continue;
+            for (int r = 0; r < rows(c); r++) {
+                int ry = y + HEAD + r * ROW;
+                boolean hover = mx >= x && mx < x + CW && my >= ry && my < ry + ROW;
+                boolean feature = r < COLUMNS[c].length;
+                boolean on = feature && Config.on(COLUMNS[c][r]);
+                if (on) g.fillGradient(x + 2, ry, x + CW - 2, ry + ROW - 1, accent, accent & 0x90FFFFFF);
+                if (hover) g.fill(x + 2, ry, x + CW - 2, ry + ROW - 1, 0x30FFFFFF);
+                String text = feature ? COLUMNS[c][r].title() : option(r - COLUMNS[c].length);
+                g.centeredText(font, text, x + CW / 2, ry + 5, on || !feature ? 0xFFFFFFFF : 0xFF8A8F9E);
             }
-            boolean on = Config.on(TABS[tab][i]);
-            g.text(font, TABS[tab][i].title(), cx + 10, cy + 7, on ? 0xFFFFFFFF : 0xFFB4B8C8, true);
-            Style.rounded(g, cx + cw - 32, cy + 5, 24, 12, on ? accent : 0x60FFFFFF);
-            Style.rounded(g, on ? cx + cw - 19 : cx + cw - 31, cy + 6, 10, 10, 0xFFFFFFFF);
         }
-        if (tab != TABS.length - 1) {
-            g.text(font, Config.t("ЛКМ: вкл, ПКМ: настройки", "LMB: toggle, RMB: settings"),
-                    cx, y + H - 16, 0xFF9AA0B4, false);
-        }
+        g.centeredText(font, Config.t("ЛКМ: вкл/выкл   ПКМ: настройки", "LMB: toggle   RMB: settings"),
+                (int) (width / scale / 2), startY() + 158, 0xFFD0D3DD);
+        g.pose().popMatrix();
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = event.x(), my = event.y();
+        double mx = event.x() / scale(), my = event.y() / scale();
         boolean right = event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
-        for (int i = 0; i < TABS.length; i++) {
-            if (inside(mx, my, left() + 8, tabY(i), SIDE - 16)) {
-                tab = i;
+        for (int c = 0; c < COLUMNS.length; c++) {
+            int x = startX() + c * (CW + GAP);
+            for (int r = 0; r < rows(c); r++) {
+                int ry = startY() + HEAD + r * ROW;
+                if (mx < x || mx >= x + CW || my < ry || my >= ry + ROW) continue;
+                if (r < COLUMNS[c].length) {
+                    if (right) minecraft.gui.setScreen(new SettingsScreen(this, COLUMNS[c][r]));
+                    else Config.toggle(COLUMNS[c][r]);
+                } else {
+                    int i = r - COLUMNS[c].length;
+                    int step = right ? -1 : 1;
+                    if (i == 0) Config.menuStyle = Math.floorMod(Config.menuStyle + step, 3);
+                    else if (i == 1) Config.cycleTheme(step);
+                    else Config.lang = 1 - Config.lang;
+                    Config.save();
+                }
                 return true;
             }
         }
-        for (int i = 0; i < rows(); i++) {
-            if (!inside(mx, my, left() + SIDE + 10, rowY(i), W - SIDE - 20)) continue;
-            if (tab < TABS.length - 1) {
-                if (right) minecraft.gui.setScreen(new SettingsScreen(this, TABS[tab][i]));
-                else Config.toggle(TABS[tab][i]);
-            } else {
-                int step = right ? -1 : 1;
-                if (i == 0) Config.menuStyle = Math.floorMod(Config.menuStyle + step, 3);
-                else if (i == 1) Config.cycleTheme(step);
-                else Config.lang = 1 - Config.lang;
-                Config.save();
-            }
-            return true;
-        }
         return super.mouseClicked(event, doubleClick);
-    }
-
-    private static boolean inside(double mx, double my, int x, int y, int w) {
-        return mx >= x && mx < x + w && my >= y && my < y + 22;
     }
 
     @Override

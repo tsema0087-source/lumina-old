@@ -26,42 +26,59 @@ public class LuminaTitleScreen extends Screen {
     }
 
     private int buttonY(int i) {
-        return height / 2 - 40 + i * 24;
+        return height / 2 - 30 + i * 24;
+    }
+
+    private int buttonX() {
+        return Math.max(20, width / 10);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int accent = Config.accent();
-        g.fillGradient(0, 0, width, height, 0xFF08080F, 0xFF000000 | ((accent >> 2) & 0x3F3F3F));
+        int solid = 0xFF000000 | accent;
+        int horizon = height * 62 / 100;
+        g.fillGradient(0, 0, width, horizon, 0xFF04040A, 0xFF000000 | ((accent >> 2) & 0x3F3F3F));
+        g.fill(0, horizon, width, height, 0xFF050509);
 
-        long time = System.currentTimeMillis();
-        // медленно плавающие цветные капли под стеклом
-        for (int i = 0; i < 5; i++) {
-            double t = time / (4200.0 + i * 900) + i * 1.9;
-            int cx = (int) (width * (0.5 + 0.38 * Math.cos(t)));
-            int cy = (int) (height * (0.5 + 0.36 * Math.sin(t * 1.3)));
-            int color = i % 2 == 0 ? accent : ((accent & 0xFF) << 16 | (accent >> 8 & 0xFFFF));
-            for (int ring = 3; ring > 0; ring--) {
-                int r = (18 + i * 5) * ring * 2 / 3;
-                Style.glassFill(g, cx - r, cy - r, r * 2, r * 2, r, 0x0C000000 | color, 0x0C000000 | color);
+        // неоновое солнце из горизонтальных полос
+        int sunX = width * 70 / 100, radius = Math.max(30, height / 5);
+        for (int dy = -radius; dy < 0; dy += 4) {
+            int half = (int) Math.sqrt(radius * radius - dy * dy);
+            g.fill(sunX - half, horizon + dy, sunX + half, horizon + dy + 3, 0xB0000000 | accent);
+        }
+        // сетка, бегущая на зрителя
+        double move = (System.currentTimeMillis() % 1200) / 1200.0;
+        for (int i = 0; i < 9; i++) {
+            double k = (i + move) / 9.0;
+            int y = horizon + (int) (k * k * (height - horizon));
+            g.fill(0, y, width, y + 1, 0x90000000 | accent);
+        }
+        for (int i = -9; i <= 9; i++) {
+            for (int y = horizon; y < height; y += 2) {
+                int x = sunX + i * (6 + (y - horizon) * 90 / Math.max(1, height - horizon));
+                g.fill(x, y, x + 1, y + 2, 0x60000000 | accent);
             }
         }
-        Style.panel(g, width / 2 - 108, height / 2 - 104, 216, 232, Config.menuStyle);
+        g.fill(0, horizon, width, horizon + 1, solid);
 
+        int bx = buttonX();
         g.pose().pushMatrix();
-        g.pose().translate(width / 2f, height / 2f - 84);
-        g.pose().scale(3f, 3f);
-        g.centeredText(font, "LUMINA", 0, 0, 0xFF000000 | accent);
+        g.pose().translate(bx, height / 2f - 76);
+        g.pose().scale(3.5f, 3.5f);
+        g.text(font, "LUMINA", 1, 1, solid, false);
+        g.text(font, "LUMINA", 0, 0, 0xFFFFFFFF, false);
         g.pose().popMatrix();
-        g.centeredText(font, "Minecraft 26.3", width / 2, height / 2 - 56, 0xFFAAAABB);
+        g.text(font, "VISUALS // 26.3", bx, height / 2 - 44, solid, true);
 
         String[] names = buttons();
         for (int i = 0; i < names.length; i++) {
-            int x = width / 2 - 90, y = buttonY(i);
-            boolean hover = inside(mouseX, mouseY, x, y);
-            Style.panel(g, x, y, 180, 20, Config.menuStyle);
-            if (hover) Style.cell(g, x, y, 180, 20, true);
-            g.centeredText(font, names[i], width / 2, y + 6, 0xFFFFFFFF);
+            int y = buttonY(i);
+            boolean hover = inside(mouseX, mouseY, bx, y);
+            int shift = hover ? 8 : 0;
+            g.fill(bx, y, bx + 160 + shift, y + 20, hover ? 0xC0000000 | accent : 0xA0090A0F);
+            g.fill(bx, y, bx + 3, y + 20, solid);
+            g.text(font, names[i], bx + 12 + shift, y + 6, 0xFFFFFFFF, true);
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
@@ -69,7 +86,7 @@ public class LuminaTitleScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         for (int i = 0; i < 5; i++) {
-            if (!inside(event.x(), event.y(), width / 2 - 90, buttonY(i))) continue;
+            if (!inside(event.x(), event.y(), buttonX(), buttonY(i))) continue;
             switch (i) {
                 case 0 -> minecraft.gui.setScreen(new SelectWorldScreen(this));
                 case 1 -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
@@ -102,7 +119,7 @@ public class LuminaTitleScreen extends Screen {
     }
 
     private static boolean inside(double mx, double my, int x, int y) {
-        return mx >= x && mx < x + 180 && my >= y && my < y + 20;
+        return mx >= x && mx < x + 160 && my >= y && my < y + 20;
     }
 
     @Override

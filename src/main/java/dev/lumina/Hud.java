@@ -139,16 +139,14 @@ public final class Hud {
 
     private static void watermark(GuiGraphicsExtractor g, Minecraft mc) {
         int style = Config.get(Opt.WATERMARK_STYLE);
-        String name = "Lumina";
-        String info = mc.getFps() + " FPS  •  "
+        int accent = 0xFF000000 | Config.accent();
+        String brand = "LUMINA";
+        String info = "// " + mc.getFps() + " fps // "
                 + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
-        int nameWidth = mc.font.width(name);
-        int width = 34 + nameWidth + mc.font.width(info);
-        Style.panel(g, 5, 4, width, 19, style == 0 ? 1 : style == 1 ? 0 : 2);
-        Style.glassFill(g, 11, 10, 7, 7, 3, 0xFFFFFFFF, 0xFF000000 | Config.accent());
-        g.text(mc.font, name, 22, 10, 0xFFFFFFFF, true);
-        g.fill(27 + nameWidth, 8, 28 + nameWidth, 19, 0x60FFFFFF);
-        g.text(mc.font, info, 33 + nameWidth, 10, 0xFFD8DCEA, true);
+        int brandWidth = mc.font.width(brand);
+        Style.panel(g, 5, 4, brandWidth + mc.font.width(info) + 20, 18, style == 0 ? 1 : style == 1 ? 0 : 2);
+        g.text(mc.font, brand, 12, 9, accent, true);
+        g.text(mc.font, info, 17 + brandWidth, 9, 0xFFE5E7EF, false);
     }
 
     private static void label(GuiGraphicsExtractor g, Minecraft mc, String text, int y, int style) {
