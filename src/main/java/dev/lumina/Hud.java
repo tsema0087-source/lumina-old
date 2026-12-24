@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,7 +26,7 @@ public final class Hud {
         int w = g.guiWidth(), h = g.guiHeight();
 
         if (Config.on(Feature.WATERMARK)) {
-            label(g, mc, "Lumina | " + mc.getFps() + " FPS", 4, Config.get(Opt.WATERMARK_STYLE));
+            watermark(g, mc);
         }
         if (Config.on(Feature.COORDS)) {
             label(g, mc, String.format("XYZ %.1f / %.1f / %.1f",
@@ -53,18 +54,106 @@ public final class Hud {
             }
         }
         LivingEntity t = Visuals.target;
-        if (Config.on(Feature.TARGET_HUD) && t != null) {
-            int pos = Config.get(Opt.TARGET_POS);
-            int width = Math.max(130, 55 + mc.font.width(t.getName().getString()));
-            int x = pos == 0 ? w / 2 + 16 : (w - width) / 2;
-            int y = pos == 0 ? h / 2 + 12 : pos == 1 ? h - 112 : 8;
-            target(g, mc, t, x, y);
+        if (Config.on(Feature.TARGET_HUD) && t != null && !(mc.gui.screen() instanceof ChatScreen)) {
+            int width = targetWidth(mc, t);
+            target(g, mc, t, targetX(w, width), targetY(h));
+        }
+        if (Config.on(Feature.SPEED)) {
+            String text = String.format("%.1f %s", Visuals.speed, Config.t("бл/с", "b/s"));
+            label(g, mc, text, 48, Config.get(Opt.SPEED_STYLE));
+        }
+        long now = System.currentTimeMillis();
+        long hit = now - Visuals.lastHit;
+        if (Config.on(Feature.HIT_MARKER) && hit < 250) {
+            int c = (int) (255 * (1 - hit / 250f)) << 24 | Config.color(Opt.MARKER_COLOR, 0f);
+            for (int i = 4; i < 9; i++) {
+                for (int sx = -1; sx <= 1; sx += 2) {
+                    for (int sy = -1; sy <= 1; sy += 2) {
+                        g.fill(w / 2 + sx * i, h / 2 + sy * i, w / 2 + sx * i + 1, h / 2 + sy * i + 1, c);
+                    }
+                }
+            }
+        }
+        if (Config.on(Feature.DAMAGE)) {
+            for (Visuals.Damage d : Visuals.damage) {
+                float age = (now - d.born()) / 900f;
+                if (age >= 1f) continue;
+                int c = Math.max(8, (int) (255 * (1 - age))) << 24 | Config.color(Opt.DAMAGE_COLOR, 0f);
+                g.centeredText(mc.font, String.format("-%.1f", d.amount()),
+                        w / 2 + d.offset(), h / 2 - 14 - (int) (age * 26), c);
+            }
         }
     }
 
+    // ----- Target HUD: позиция и перетаскивание в чате -----
+    private static boolean dragging;
+    private static double grabX, grabY;
+
+    private static int targetWidth(Minecraft mc, LivingEntity t) {
+        return Math.max(130, 55 + mc.font.width(t.getName().getString()));
+    }
+
+    private static int targetX(int screen, int width) {
+        int x = Config.hudX >= 0 ? (int) (Config.hudX * screen)
+                : Config.get(Opt.TARGET_POS) == 0 ? screen / 2 + 16 : (screen - width) / 2;
+        return Math.clamp(x, 0, Math.max(0, screen - width));
+    }
+
+    private static int targetY(int screen) {
+        int pos = Config.get(Opt.TARGET_POS);
+        int y = Config.hudY >= 0 ? (int) (Config.hudY * screen)
+                : pos == 0 ? screen / 2 + 12 : pos == 1 ? screen - 112 : 8;
+        return Math.clamp(y, 0, Math.max(0, screen - 52));
+    }
+
+    public static void renderEditor(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !Config.on(Feature.TARGET_HUD)) return;
+        int w = g.guiWidth(), h = g.guiHeight();
+        if (dragging) {
+            Config.hudX = (float) Math.max(0, mouseX - grabX) / w;
+            Config.hudY = (float) Math.max(0, mouseY - grabY) / h;
+        }
+        int width = targetWidth(mc, mc.player);
+        int x = targetX(w, width), y = targetY(h);
+        target(g, mc, mc.player, x, y);
+        g.outline(x - 2, y - 2, width + 4, 56, 0xFF000000 | Config.accent());
+    }
+
+    public static boolean press(double mouseX, double mouseY, int screenW, int screenH) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !Config.on(Feature.TARGET_HUD)) return false;
+        int width = targetWidth(mc, mc.player);
+        int x = targetX(screenW, width), y = targetY(screenH);
+        if (mouseX < x || mouseX >= x + width || mouseY < y || mouseY >= y + 52) return false;
+        dragging = true;
+        grabX = mouseX - x;
+        grabY = mouseY - y;
+        return true;
+    }
+
+    public static void release() {
+        if (dragging) Config.save();
+        dragging = false;
+    }
+
+    private static void watermark(GuiGraphicsExtractor g, Minecraft mc) {
+        int style = Config.get(Opt.WATERMARK_STYLE);
+        String name = "Lumina";
+        String info = mc.getFps() + " FPS  •  "
+                + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+        int nameWidth = mc.font.width(name);
+        int width = 34 + nameWidth + mc.font.width(info);
+        Style.panel(g, 5, 4, width, 19, style == 0 ? 1 : style == 1 ? 0 : 2);
+        Style.glassFill(g, 11, 10, 7, 7, 3, 0xFFFFFFFF, 0xFF000000 | Config.accent());
+        g.text(mc.font, name, 22, 10, 0xFFFFFFFF, true);
+        g.fill(27 + nameWidth, 8, 28 + nameWidth, 19, 0x60FFFFFF);
+        g.text(mc.font, info, 33 + nameWidth, 10, 0xFFD8DCEA, true);
+    }
+
     private static void label(GuiGraphicsExtractor g, Minecraft mc, String text, int y, int style) {
-        Style.panel(g, 4, y, mc.font.width(text) + 12, 18, style == 0 ? 1 : style == 1 ? 0 : 2);
-        g.text(mc.font, text, 10, y + 5, 0xFFFFFFFF, true);
+        Style.panel(g, 5, y, mc.font.width(text) + 14, 18, style == 0 ? 1 : style == 1 ? 0 : 2);
+        g.text(mc.font, text, 12, y + 5, 0xFFFFFFFF, true);
     }
 
     private static void target(GuiGraphicsExtractor g, Minecraft mc, LivingEntity t, int x, int y) {
@@ -105,7 +194,8 @@ public final class Hud {
 
     private static void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label,
                             int x, int y, int width, int accent) {
-        g.fill(x, y, x + width, y + 20, key.isDown() ? accent : 0xA0101018);
+        Style.panel(g, x, y, width, 20, 0);
+        if (key.isDown()) Style.glassFill(g, x, y, width, 20, 10, accent, accent & 0x90FFFFFF);
         g.centeredText(mc.font, label, x + width / 2, y + 6, 0xFFFFFFFF);
     }
 }

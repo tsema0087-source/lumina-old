@@ -48,7 +48,7 @@ public class SettingsScreen extends Screen {
         g.centeredText(font, feature.title(), width / 2, y + 10, 0xFF000000 | Config.accent());
         for (int i = 0; i < options.size() + 2; i++) {
             boolean hover = inside(mouseX, mouseY, i);
-            Style.rounded(g, x + 8, rowY(i), 184, 19, hover ? 0xFF2A2A38 : 0xFF1A1A24);
+            Style.cell(g, x + 8, rowY(i), 184, 19, hover);
             g.centeredText(font, label(i), width / 2, rowY(i) + 6, 0xFFFFFFFF);
         }
     }

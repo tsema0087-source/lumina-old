@@ -23,7 +23,11 @@ public final class Config {
         KEYSTROKES("Клавиши", "Keystrokes"),
         ARMOR("HUD брони", "Armor HUD"),
         SKY("Цвет неба", "Sky color"),
-        FOG("Туман", "Fog");
+        FOG("Туман", "Fog"),
+        HIT_MARKER("Маркер попадания", "Hit marker"),
+        DAMAGE("Цифры урона", "Damage numbers"),
+        SPEED("Спидометр", "Speedometer"),
+        FIREFLIES("Светлячки", "Fireflies");
 
         private final String ru, en;
 
@@ -83,6 +87,11 @@ public final class Config {
         KEYS_COLOR(Feature.KEYSTROKES, "Цвет", "Color", COLOR, 0),
         ARMOR_SIDE(Feature.ARMOR, "Сторона", "Side", new String[]{"Справа|Right", "Слева|Left"}, 0),
         SKY_COLOR(Feature.SKY, "Цвет", "Color", WORLD, 0),
+        MARKER_COLOR(Feature.HIT_MARKER, "Цвет", "Color", COLOR, 0),
+        DAMAGE_COLOR(Feature.DAMAGE, "Цвет", "Color", COLOR, 6),
+        SPEED_STYLE(Feature.SPEED, "Стиль", "Style", HUD, 1),
+        FLY_COLOR(Feature.FIREFLIES, "Цвет", "Color", COLOR, 5),
+        FLY_COUNT(Feature.FIREFLIES, "Количество", "Count", AMOUNT, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
@@ -112,6 +121,8 @@ public final class Config {
     private static final int[] VALUES = new int[Opt.values().length];
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumina-v3.properties");
     public static int color, menuStyle, lang;
+    /** Позиция Target HUD в долях экрана; отрицательная означает позицию из настроек. */
+    public static float hudX = -1, hudY = -1;
 
     static {
         for (Opt o : Opt.values()) VALUES[o.ordinal()] = o.def;
@@ -136,6 +147,7 @@ public final class Config {
 
     public static void cycle(Opt o, int step) {
         VALUES[o.ordinal()] = Math.floorMod(get(o) + step, o.values.length);
+        if (o == Opt.TARGET_POS) hudX = hudY = -1;
         save();
     }
 
@@ -185,6 +197,8 @@ public final class Config {
             color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length + 1);
             menuStyle = Math.floorMod(Integer.parseInt(p.getProperty("menuStyle", "0")), 3);
             lang = Math.floorMod(Integer.parseInt(p.getProperty("lang", "0")), 2);
+            hudX = Float.parseFloat(p.getProperty("hudX", "-1"));
+            hudY = Float.parseFloat(p.getProperty("hudY", "-1"));
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Lumina] config load failed: " + e);
         }
@@ -197,6 +211,8 @@ public final class Config {
         p.setProperty("color", String.valueOf(color));
         p.setProperty("menuStyle", String.valueOf(menuStyle));
         p.setProperty("lang", String.valueOf(lang));
+        p.setProperty("hudX", String.valueOf(hudX));
+        p.setProperty("hudY", String.valueOf(hudY));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Lumina");
         } catch (IOException e) {

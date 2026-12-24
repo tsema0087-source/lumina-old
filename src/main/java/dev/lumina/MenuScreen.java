@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final int W = 320, H = 214;
+    private static final int W = 320, H = 236;
     private final Screen parent;
 
     public MenuScreen(Screen parent) {
@@ -17,7 +17,7 @@ public class MenuScreen extends Screen {
     }
 
     private String option(int i) {
-        String[] menu = {Config.t("Тёмный", "Dark"), Config.t("Стекло", "Glass"), Config.t("Неон", "Neon")};
+        String[] menu = {Config.t("Стекло", "Glass"), Config.t("Матовое", "Frost"), Config.t("Неон", "Neon")};
         if (i == 0) return Config.t("Меню: ", "Menu: ") + menu[Config.menuStyle];
         if (i == 1) return Config.themeName();
         return Config.t("Язык: RU", "Lang: EN");
@@ -28,7 +28,7 @@ public class MenuScreen extends Screen {
     }
 
     private int cellY(int i) {
-        return (height - H) / 2 + 26 + (i / 2) * 21;
+        return (height - H) / 2 + 26 + (i / 2) * 19;
     }
 
     private int optionX(int i) {
@@ -36,7 +36,7 @@ public class MenuScreen extends Screen {
     }
 
     private int optionY() {
-        return (height - H) / 2 + 178;
+        return (height - H) / 2 + 201;
     }
 
     @Override
@@ -51,24 +51,19 @@ public class MenuScreen extends Screen {
         for (int i = 0; i < features.length; i++) {
             int cx = cellX(i), cy = cellY(i);
             boolean on = Config.on(features[i]);
-            cell(g, cx, cy, 150, inside(mouseX, mouseY, cx, cy, 150));
-            g.text(font, features[i].title(), cx + 6, cy + 5, on ? 0xFFFFFFFF : 0xFF9999AA, false);
-            g.fill(cx + 130, cy + 6, cx + 144, cy + 12, on ? accent : 0xFF3A3A48);
-            int knob = on ? cx + 139 : cx + 129;
-            g.fill(knob, cy + 4, knob + 6, cy + 14, 0xFFFFFFFF);
+            Style.cell(g, cx, cy, 150, 17, inside(mouseX, mouseY, cx, cy, 150));
+            g.text(font, features[i].title(), cx + 8, cy + 5, on ? 0xFFFFFFFF : 0xFFB4B8C8, true);
+            Style.glassFill(g, cx + 124, cy + 3, 22, 11, 5, on ? 0xFF000000 | Config.accent() : 0x50FFFFFF,
+                    on ? 0xC0000000 | Config.accent() : 0x28FFFFFF);
+            int knob = on ? cx + 136 : cx + 125;
+            Style.glassFill(g, knob, cy + 4, 9, 9, 4, 0xFFFFFFFF, 0xFFD5D9E6);
         }
         for (int i = 0; i < 3; i++) {
-            cell(g, optionX(i), optionY(), 99, inside(mouseX, mouseY, optionX(i), optionY(), 99));
+            Style.cell(g, optionX(i), optionY(), 99, 18, inside(mouseX, mouseY, optionX(i), optionY(), 99));
             g.centeredText(font, option(i), optionX(i) + 49, optionY() + 5, 0xFFFFFFFF);
         }
         g.centeredText(font, Config.t("ЛКМ: вкл/выкл, ПКМ: настройки", "LMB: toggle, RMB: settings"),
-                width / 2, y + 201, 0xFF9999AA);
-    }
-
-    private void cell(GuiGraphicsExtractor g, int x, int y, int w, boolean hover) {
-        boolean glass = Config.menuStyle == 1;
-        int color = glass ? (hover ? 0xC0404048 : 0x90303038) : (hover ? 0xFF2A2A38 : 0xFF1A1A24);
-        Style.rounded(g, x, y, w, 18, color);
+                width / 2, y + 224, 0xFF9999AA);
     }
 
     @Override

@@ -35,12 +35,18 @@ public class LuminaTitleScreen extends Screen {
         g.fillGradient(0, 0, width, height, 0xFF08080F, 0xFF000000 | ((accent >> 2) & 0x3F3F3F));
 
         long time = System.currentTimeMillis();
-        for (int i = 0; i < 60; i++) {
-            int px = (int) ((i * 97L + time / (60 + i % 5 * 20)) % Math.max(1, width));
-            int py = height - (int) ((i * 53L + time / (30 + i % 7 * 10)) % Math.max(1, height));
-            int size = 1 + i % 2;
-            g.fill(px, py, px + size, py + size, 0x80000000 | accent);
+        // медленно плавающие цветные капли под стеклом
+        for (int i = 0; i < 5; i++) {
+            double t = time / (4200.0 + i * 900) + i * 1.9;
+            int cx = (int) (width * (0.5 + 0.38 * Math.cos(t)));
+            int cy = (int) (height * (0.5 + 0.36 * Math.sin(t * 1.3)));
+            int color = i % 2 == 0 ? accent : ((accent & 0xFF) << 16 | (accent >> 8 & 0xFFFF));
+            for (int ring = 6; ring > 0; ring--) {
+                int r = (18 + i * 5) * ring / 3;
+                Style.glassFill(g, cx - r, cy - r, r * 2, r * 2, r, 0x0C000000 | color, 0x0C000000 | color);
+            }
         }
+        Style.panel(g, width / 2 - 108, height / 2 - 104, 216, 232, Config.menuStyle);
 
         g.pose().pushMatrix();
         g.pose().translate(width / 2f, height / 2f - 84);
@@ -54,7 +60,7 @@ public class LuminaTitleScreen extends Screen {
             int x = width / 2 - 90, y = buttonY(i);
             boolean hover = inside(mouseX, mouseY, x, y);
             Style.panel(g, x, y, 180, 20, Config.menuStyle);
-            if (hover) Style.rounded(g, x, y, 180, 20, 0x60000000 | accent);
+            if (hover) Style.cell(g, x, y, 180, 20, true);
             g.centeredText(font, names[i], width / 2, y + 6, 0xFFFFFFFF);
         }
         super.extractRenderState(g, mouseX, mouseY, delta);

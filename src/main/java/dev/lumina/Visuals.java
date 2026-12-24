@@ -32,6 +32,13 @@ public final class Visuals {
     private static final ArrayDeque<Point> trail = new ArrayDeque<>();
     private static final Set<Integer> dead = new HashSet<>();
 
+    public record Damage(float amount, long born, int offset) {}
+    public static final List<Damage> damage = new ArrayList<>();
+    public static long lastHit;
+    public static double speed;
+    private static LivingEntity watched;
+    private static float watchedHealth;
+
     public static LivingEntity target;
     private static int targetTicks;
     private static boolean wasOnGround = true;
@@ -46,6 +53,11 @@ public final class Visuals {
         if (entity instanceof LivingEntity living) {
             target = living;
             targetTicks = holdTicks();
+            lastHit = now();
+            if (watched != living) {
+                watched = living;
+                watchedHealth = living.getHealth();
+            }
         }
         if (!Config.on(Feature.HIT_PARTICLES)) return;
         int count = new int[]{8, 18, 36}[Config.get(Opt.HIT_COUNT)];
@@ -78,6 +90,20 @@ public final class Visuals {
             target = null;
         }
         if (target != null && !target.isAlive()) target = null;
+
+        double dx = player.getDeltaMovement().x, dz = player.getDeltaMovement().z;
+        speed = Math.sqrt(dx * dx + dz * dz) * 20;
+
+        // урон считаем по изменению здоровья того, кого ты ударил
+        if (watched != null) {
+            float health = watched.getHealth();
+            if (health < watchedHealth) {
+                damage.add(new Damage(watchedHealth - health, now(), (int) rnd(40)));
+            }
+            watchedHealth = health;
+            if (!watched.isAlive() || now() - lastHit > 3000) watched = null;
+        }
+        damage.removeIf(d -> now() - d.born() > 900);
 
         Set<Integer> current = new HashSet<>();
         for (Entity e : mc.level.entitiesForRendering()) {
@@ -158,6 +184,7 @@ public final class Visuals {
         if (third && Config.on(Feature.CHINA_HAT)) hat(player, pos);
         if (third && Config.on(Feature.AURA)) aura(pos, right, up);
         trail(player, pos);
+        if (Config.on(Feature.FIREFLIES)) fireflies(pos, right, up);
 
         long now = now();
         bits.removeIf(b -> now - b.born() > b.life());
@@ -215,6 +242,18 @@ public final class Visuals {
                 float left = 1f - tail / 14f;
                 shape(p, right, up, DIAMOND, 0.09 * left, c, left);
             }
+        }
+    }
+
+    private static void fireflies(Vec3 pos, Vec3 right, Vec3 up) {
+        int count = new int[]{12, 28, 56}[Config.get(Opt.FLY_COUNT)];
+        double t = now() / 1000.0;
+        for (int i = 0; i < count; i++) {
+            double a = i * 2.4 + t * (0.1 + (i % 5) * 0.03);
+            double r = 2.5 + (i * 7 % 11) * 0.6;
+            Vec3 p = pos.add(Math.cos(a) * r, 0.4 + (i * 5 % 9) * 0.35 + Math.sin(t + i) * 0.3, Math.sin(a) * r);
+            float glow = 0.55f + 0.45f * (float) Math.sin(t * 2 + i * 1.7);
+            shape(p, right, up, DIAMOND, 0.05, Config.color(Opt.FLY_COLOR, i / (float) count), glow);
         }
     }
 
