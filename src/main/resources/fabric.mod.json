@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "lumina",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "name": "Lumina Visuals",
   "description": "Visual effects and HUD with a custom menu",
   "environment": "client",
-  "mixins": ["lumina.mixins.json"],
+  "mixins": ["lumina.mixins.json", "lumina.hands.mixins.json"],
   "entrypoints": { "client": ["dev.lumina.Lumina"] },
   "depends": {
     "fabricloader": ">=0.19.5",

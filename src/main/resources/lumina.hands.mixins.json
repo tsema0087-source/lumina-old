@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.lumina.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SwingMixin", "ChamsMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

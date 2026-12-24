@@ -14,6 +14,7 @@ public class MenuScreen extends Screen {
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH},
             {Feature.WATERMARK, Feature.COORDS, Feature.KEYSTROKES, Feature.ARMOR, Feature.SPEED},
             {Feature.SKY, Feature.FOG},
+            {Feature.SWING, Feature.HAND_CHAMS},
             {}};
     private static int tab;
     private final Screen parent;
@@ -24,13 +25,13 @@ public class MenuScreen extends Screen {
     }
 
     private String tabName(int i) {
-        String[] ru = {"Игрок", "Бой", "Интерфейс", "Мир", "Настройки"};
-        String[] en = {"Player", "Combat", "HUD", "World", "Settings"};
+        String[] ru = {"Игрок", "Бой", "Интерфейс", "Мир", "Руки", "Настройки"};
+        String[] en = {"Player", "Combat", "HUD", "World", "Hands", "Settings"};
         return Config.t(ru[i], en[i]);
     }
 
     private int rows() {
-        return tab == 4 ? 3 : TABS[tab].length;
+        return tab == TABS.length - 1 ? 3 : TABS[tab].length;
     }
 
     private String option(int i) {
@@ -76,7 +77,7 @@ public class MenuScreen extends Screen {
         for (int i = 0; i < rows(); i++) {
             int cy = rowY(i);
             Style.cell(g, cx, cy, cw, 22, inside(mouseX, mouseY, cx, cy, cw));
-            if (tab == 4) {
+            if (tab == TABS.length - 1) {
                 g.centeredText(font, option(i), cx + cw / 2, cy + 7, 0xFFFFFFFF);
                 continue;
             }
@@ -85,7 +86,7 @@ public class MenuScreen extends Screen {
             Style.rounded(g, cx + cw - 32, cy + 5, 24, 12, on ? accent : 0x60FFFFFF);
             Style.rounded(g, on ? cx + cw - 19 : cx + cw - 31, cy + 6, 10, 10, 0xFFFFFFFF);
         }
-        if (tab != 4) {
+        if (tab != TABS.length - 1) {
             g.text(font, Config.t("ЛКМ: вкл, ПКМ: настройки", "LMB: toggle, RMB: settings"),
                     cx, y + H - 16, 0xFF9AA0B4, false);
         }
@@ -103,7 +104,7 @@ public class MenuScreen extends Screen {
         }
         for (int i = 0; i < rows(); i++) {
             if (!inside(mx, my, left() + SIDE + 10, rowY(i), W - SIDE - 20)) continue;
-            if (tab < 4) {
+            if (tab < TABS.length - 1) {
                 if (right) minecraft.gui.setScreen(new SettingsScreen(this, TABS[tab][i]));
                 else Config.toggle(TABS[tab][i]);
             } else {

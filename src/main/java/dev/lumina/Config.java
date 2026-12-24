@@ -27,7 +27,9 @@ public final class Config {
         HIT_MARKER("Маркер попадания", "Hit marker"),
         DAMAGE("Цифры урона", "Damage numbers"),
         SPEED("Спидометр", "Speedometer"),
-        FIREFLIES("Светлячки", "Fireflies");
+        FIREFLIES("Светлячки", "Fireflies"),
+        SWING("Анимация удара", "Swing animation"),
+        HAND_CHAMS("Заливка рук", "Hand chams");
 
         private final String ru, en;
 
@@ -92,6 +94,14 @@ public final class Config {
         SPEED_STYLE(Feature.SPEED, "Стиль", "Style", HUD, 1),
         FLY_COLOR(Feature.FIREFLIES, "Цвет", "Color", COLOR, 5),
         FLY_COUNT(Feature.FIREFLIES, "Количество", "Count", AMOUNT, 1),
+        SWING_TYPE(Feature.SWING, "Анимация", "Animation",
+                new String[]{"Толчок|Push", "Разрез|Slash", "Вертушка|Spin", "Молот|Smash", "Взмах|Swipe"}, 0),
+        SWING_SPEED(Feature.SWING, "Скорость", "Speed",
+                new String[]{"Медленно|Slow", "Средне|Medium", "Быстро|Fast"}, 1),
+        SWING_POWER(Feature.SWING, "Размах", "Power", SIZE, 1),
+        CHAMS_COLOR(Feature.HAND_CHAMS, "Цвет", "Color", COLOR, 0),
+        CHAMS_OPACITY(Feature.HAND_CHAMS, "Плотность", "Opacity",
+                new String[]{"Прозрачная|Light", "Средняя|Medium", "Плотная|Solid"}, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
@@ -176,6 +186,13 @@ public final class Config {
         int i = get(o);
         if (i == 0) return color < COLORS.length ? COLORS[color] : rainbow(shift);
         return i <= COLORS.length ? COLORS[i - 1] : rainbow(shift);
+    }
+
+    /** Номер текстуры заливки: от 0 до 5. */
+    public static int chamsIndex() {
+        int i = get(Opt.CHAMS_COLOR);
+        if (i == 0) i = color + 1;
+        return i <= COLORS.length ? i - 1 : (int) (System.currentTimeMillis() / 500 % COLORS.length);
     }
 
     public static int world(Opt o) {
