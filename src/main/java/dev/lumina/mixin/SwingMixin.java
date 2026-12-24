@@ -60,9 +60,9 @@ public class SwingMixin {
         if (player == null) return;
         // основная рука может быть и левой, если так выбрано в настройках игры
         boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
-        float x = (Config.get(right ? Config.Opt.HAND_RX : Config.Opt.HAND_LX) - 4) * 0.1f;
-        float y = (Config.get(right ? Config.Opt.HAND_RY : Config.Opt.HAND_LY) - 4) * 0.1f;
-        float z = (Config.get(right ? Config.Opt.HAND_RZ : Config.Opt.HAND_LZ) - 4) * 0.1f;
+        float x = (Config.get(right ? Config.Opt.HAND_RIGHT_X : Config.Opt.HAND_LEFT_X) - 10) * 0.05f;
+        float y = (Config.get(right ? Config.Opt.HAND_RIGHT_Y : Config.Opt.HAND_LEFT_Y) - 10) * 0.05f;
+        float z = (Config.get(right ? Config.Opt.HAND_RIGHT_Z : Config.Opt.HAND_LEFT_Z) - 10) * 0.05f;
         // минус по Z у камеры означает дальше, поэтому "+" отодвигает руку
         pose.last().pose().translate(x, y, -z);
     }

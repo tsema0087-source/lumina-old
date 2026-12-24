@@ -29,7 +29,8 @@ public final class Config {
         SPEED("Спидометр", "Speedometer"),
         SWING("Анимация удара", "Swing animation"),
         HAND_CHAMS("Заливка рук", "Hand chams"),
-        HAND_POS("Положение рук", "Hand position");
+        HAND_POS("Положение рук", "Hand position"),
+        STRETCH("Растяг экрана", "Screen stretch");
 
         private final String ru, en;
 
@@ -54,8 +55,17 @@ public final class Config {
     private static final String[] YESNO = {"Да|Yes", "Нет|No"};
     private static final String[] HUD = {"Карточка|Card", "Тёмный|Dark", "Неон|Neon"};
 
-    private static final String[] SHIFT = {"-4|-4", "-3|-3", "-2|-2", "-1|-1", "0|0",
-            "+1|+1", "+2|+2", "+3|+3", "+4|+4"};
+    private static final String[] SHIFT = range(-50, 50, 5, "");
+    private static final String[] RATIO = range(60, 140, 5, "%");
+
+    private static String[] range(int from, int to, int step, String unit) {
+        String[] out = new String[(to - from) / step + 1];
+        for (int i = 0; i < out.length; i++) {
+            int v = from + i * step;
+            out[i] = v + unit + "|" + v + unit;
+        }
+        return out;
+    }
 
     public enum Opt {
         HAT_COLOR(Feature.CHINA_HAT, "Цвет", "Color", COLOR, 0),
@@ -103,12 +113,13 @@ public final class Config {
         CHAMS_COLOR(Feature.HAND_CHAMS, "Цвет", "Color", COLOR, 0),
         CHAMS_OPACITY(Feature.HAND_CHAMS, "Плотность", "Opacity",
                 new String[]{"Прозрачная|Light", "Средняя|Medium", "Плотная|Solid"}, 1),
-        HAND_RX(Feature.HAND_POS, "Правая: вбок", "Right: side", SHIFT, 4),
-        HAND_RY(Feature.HAND_POS, "Правая: высота", "Right: height", SHIFT, 4),
-        HAND_RZ(Feature.HAND_POS, "Правая: вперёд/назад", "Right: depth", SHIFT, 4),
-        HAND_LX(Feature.HAND_POS, "Левая: вбок", "Left: side", SHIFT, 4),
-        HAND_LY(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 4),
-        HAND_LZ(Feature.HAND_POS, "Левая: вперёд/назад", "Left: depth", SHIFT, 4),
+        HAND_RIGHT_X(Feature.HAND_POS, "Правая: вбок", "Right: side", SHIFT, 10),
+        HAND_RIGHT_Y(Feature.HAND_POS, "Правая: высота", "Right: height", SHIFT, 10),
+        HAND_RIGHT_Z(Feature.HAND_POS, "Правая: дальше", "Right: depth", SHIFT, 10),
+        HAND_LEFT_X(Feature.HAND_POS, "Левая: вбок", "Left: side", SHIFT, 10),
+        HAND_LEFT_Y(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 10),
+        HAND_LEFT_Z(Feature.HAND_POS, "Левая: дальше", "Left: depth", SHIFT, 10),
+        STRETCH_WIDTH(Feature.STRETCH, "Ширина обзора", "View width", RATIO, 3),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
@@ -124,6 +135,14 @@ public final class Config {
             this.en = en;
             this.values = values;
             this.def = def;
+        }
+
+        public boolean slider() {
+            return feature == Feature.HAND_POS || feature == Feature.STRETCH;
+        }
+
+        public int steps() {
+            return values.length;
         }
 
         public String label() {
@@ -166,6 +185,11 @@ public final class Config {
         VALUES[o.ordinal()] = Math.floorMod(get(o) + step, o.values.length);
         if (o == Opt.TARGET_POS) hudX = hudY = -1;
         save();
+    }
+
+    /** Для слайдера: значение без записи на диск, сохраняется при отпускании мыши. */
+    public static void set(Opt o, int value) {
+        VALUES[o.ordinal()] = Math.clamp(value, 0, o.values.length - 1);
     }
 
     public static String themeName() {
