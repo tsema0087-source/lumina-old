@@ -137,16 +137,53 @@ public final class Hud {
         dragging = false;
     }
 
+    private static void compact(GuiGraphicsExtractor g, Minecraft mc, LivingEntity t, int x, int y, int width) {
+        int accent = 0xFF000000 | Config.accent();
+        Style.panel(g, x, y, width, 32, 0);
+        int textX = x + 8;
+        if (t instanceof AbstractClientPlayer player) {
+            PlayerFaceExtractor.extractRenderState(g, player.getSkin(), x + 6, y + 5, 22);
+            textX = x + 33;
+        }
+        g.text(mc.font, t.getName().getString(), textX, y + 6, 0xFFFFFFFF, true);
+        g.text(mc.font, String.format("%.0f HP", t.getHealth()), textX, y + 18, 0xFFB4B8C8, false);
+        float health = Math.clamp(t.getHealth() / t.getMaxHealth(), 0f, 1f);
+        shownHealth += (health - shownHealth) * 0.1f;
+        g.fill(x, y + 30, x + (int) (width * shownHealth), y + 32, accent);
+    }
+
     private static void watermark(GuiGraphicsExtractor g, Minecraft mc) {
         int style = Config.get(Opt.WATERMARK_STYLE);
         int accent = 0xFF000000 | Config.accent();
         String brand = "LUMINA";
-        String info = "// " + mc.getFps() + " fps // "
-                + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+        String fps = mc.getFps() + " fps";
+        String time = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
         int brandWidth = mc.font.width(brand);
-        Style.panel(g, 5, 4, brandWidth + mc.font.width(info) + 20, 18, style == 0 ? 1 : style == 1 ? 0 : 2);
-        g.text(mc.font, brand, 12, 9, accent, true);
-        g.text(mc.font, info, 17 + brandWidth, 9, 0xFFE5E7EF, false);
+        String info = "// " + fps + " // " + time;
+        if (style == 1) {
+            info = "•  " + fps + "  •  " + time;
+            Style.round(g, 5, 4, brandWidth + mc.font.width(info) + 24, 18, 9, 0xE0101118);
+            Style.round(g, 5, 4, brandWidth + 14, 18, 9, accent);
+            g.text(mc.font, brand, 12, 9, 0xFFFFFFFF, true);
+            g.text(mc.font, info, 24 + brandWidth, 9, 0xFFE5E7EF, false);
+        } else if (style == 2) {
+            g.text(mc.font, brand, 6, 6, accent, true);
+            g.text(mc.font, info, 11 + brandWidth, 6, 0xFFFFFFFF, true);
+            g.fill(6, 17, 6 + brandWidth, 18, accent);
+        } else if (style == 3) {
+            int x = 5;
+            for (String part : new String[]{brand, fps, time}) {
+                int w = mc.font.width(part) + 12;
+                g.fill(x, 4, x + w, 22, 0xE0101118);
+                g.fill(x, 20, x + w, 22, accent);
+                g.text(mc.font, part, x + 6, 9, 0xFFFFFFFF, true);
+                x += w + 3;
+            }
+        } else {
+            Style.panel(g, 5, 4, brandWidth + mc.font.width(info) + 20, 18, 0);
+            g.text(mc.font, brand, 12, 9, accent, true);
+            g.text(mc.font, info, 17 + brandWidth, 9, 0xFFE5E7EF, false);
+        }
     }
 
     private static void label(GuiGraphicsExtractor g, Minecraft mc, String text, int y, int style) {
@@ -158,7 +195,12 @@ public final class Hud {
         int style = Config.get(Opt.TARGET_STYLE);
         String name = t.getName().getString();
         int width = Math.max(130, 49 + mc.font.width(name) + 6);
-        Style.panel(g, x, y, width, 52, style == 0 ? 1 : style == 1 ? 0 : 2);
+        if (style == 1) {
+            compact(g, mc, t, x, y, width);
+            return;
+        }
+        if (style == 3) Style.round(g, x, y, width, 52, 14, 0xD8101118);
+        else Style.panel(g, x, y, width, 52, style == 0 ? 1 : 2);
         int text = 0xFFFFFFFF;
 
         // Аватарка: лицо игрока или 3D-модель моба

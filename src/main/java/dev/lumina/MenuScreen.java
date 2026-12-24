@@ -31,8 +31,9 @@ public class MenuScreen extends Screen {
 
     private String option(int i) {
         String[] style = {Config.t("Чёрный", "Black"), Config.t("Графит", "Slate"), Config.t("Контур", "Outline")};
-        if (i == 0) return style[Config.menuStyle];
-        if (i == 1) return Config.themeName();
+        if (i == 0) return Config.t("Оформление >", "Appearance >");
+        if (i == 1) return style[Config.menuStyle];
+        if (i == 2) return Config.themeName();
         return Config.t("Язык: RU", "Lang: EN");
     }
 
@@ -50,7 +51,7 @@ public class MenuScreen extends Screen {
     }
 
     private int rows(int column) {
-        return COLUMNS[column].length + (column == 4 ? 3 : 0);
+        return COLUMNS[column].length + (column == 4 ? 4 : 0);
     }
 
     @Override
@@ -69,8 +70,8 @@ public class MenuScreen extends Screen {
             int x = startX() + c * (CW + GAP);
             int y = startY() - (int) ((1 - t) * (1 - t) * 80);
             int h = HEAD + rows(c) * ROW + 3;
-            Style.panel(g, x, y, CW, h, Config.menuStyle);
-            g.fill(x, y, x + CW, y + 2, accent);
+            Style.window(g, x, y, CW, h, Config.menuStyle);
+            g.fill(x + Style.radius(), y, x + CW - Style.radius(), y + 2, Style.lit(accent));
             g.centeredText(font, columnName(c), x + CW / 2, y + 8, 0xFFFFFFFF);
 
             for (int r = 0; r < rows(c); r++) {
@@ -78,10 +79,15 @@ public class MenuScreen extends Screen {
                 boolean hover = mx >= x && mx < x + CW && my >= ry && my < ry + ROW;
                 boolean feature = r < COLUMNS[c].length;
                 boolean on = feature && Config.on(COLUMNS[c][r]);
-                if (on) g.fillGradient(x + 2, ry, x + CW - 2, ry + ROW - 1, accent, accent & 0x90FFFFFF);
-                if (hover) g.fill(x + 2, ry, x + CW - 2, ry + ROW - 1, 0x30FFFFFF);
+                Style.button(g, x + 3, ry, CW - 6, ROW - 2, on, hover);
                 String text = feature ? COLUMNS[c][r].title() : option(r - COLUMNS[c].length);
-                g.centeredText(font, text, x + CW / 2, ry + 5, on || !feature ? 0xFFFFFFFF : 0xFF8A8F9E);
+                int color = Style.lit(on || !feature ? 0xFFFFFFFF : 0xFF8A8F9E);
+                // у тумблера справа переключатель, поэтому текст прижат влево
+                if (feature && Config.get(Config.Opt.BUTTON_STYLE) == 3) {
+                    g.text(font, font.plainSubstrByWidth(text, CW - 24), x + 6, ry + 4, color, false);
+                } else {
+                    g.centeredText(font, text, x + CW / 2, ry + 4, color);
+                }
             }
         }
         g.centeredText(font, Config.t("ЛКМ: вкл/выкл   ПКМ: настройки", "LMB: toggle   RMB: settings"),
@@ -104,8 +110,9 @@ public class MenuScreen extends Screen {
                 } else {
                     int i = r - COLUMNS[c].length;
                     int step = right ? -1 : 1;
-                    if (i == 0) Config.menuStyle = Math.floorMod(Config.menuStyle + step, 3);
-                    else if (i == 1) Config.cycleTheme(step);
+                    if (i == 0) minecraft.gui.setScreen(new SettingsScreen(this, Feature.LOOK));
+                    else if (i == 1) Config.menuStyle = Math.floorMod(Config.menuStyle + step, 3);
+                    else if (i == 2) Config.cycleTheme(step);
                     else Config.lang = 1 - Config.lang;
                     Config.save();
                 }

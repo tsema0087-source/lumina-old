@@ -22,11 +22,17 @@ public class SettingsScreen extends Screen {
         super(Component.literal(feature.title()));
         this.parent = parent;
         this.feature = feature;
-        this.options = Arrays.stream(Opt.values()).filter(o -> o.feature == feature).toList();
+        this.options = Arrays.stream(Opt.values()).filter(o -> o.feature == feature
+                || feature == Feature.LOOK && (o == Opt.WATERMARK_STYLE || o == Opt.TARGET_STYLE)).toList();
     }
 
     private int panelHeight() {
-        return 36 + (options.size() + 2) * 22;
+        return 36 + rows() * 22;
+    }
+
+    // у «Оформления» нет переключателя, только настройки и «Назад»
+    private int rows() {
+        return options.size() + (feature == Feature.LOOK ? 1 : 2);
     }
 
     private int rowY(int i) {
@@ -35,7 +41,7 @@ public class SettingsScreen extends Screen {
 
     private String label(int i) {
         if (i < options.size()) return options.get(i).label();
-        if (i == options.size()) {
+        if (i == options.size() && feature != Feature.LOOK) {
             return Config.on(feature) ? Config.t("Функция включена", "Enabled")
                     : Config.t("Функция выключена", "Disabled");
         }
@@ -46,12 +52,11 @@ public class SettingsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
         int x = width / 2 - 100, y = (height - panelHeight()) / 2;
-        Style.panel(g, x, y, 200, panelHeight(), Config.menuStyle);
+        Style.window(g, x, y, 200, panelHeight(), Config.menuStyle);
         g.centeredText(font, feature.title(), width / 2, y + 10, 0xFF000000 | Config.accent());
-        for (int i = 0; i < options.size() + 2; i++) {
+        for (int i = 0; i < rows(); i++) {
             boolean hover = inside(mouseX, mouseY, i);
-            g.fill(x + 8, rowY(i), x + 192, rowY(i) + 19, hover ? 0x50FFFFFF : 0x20FFFFFF);
-            g.fill(x + 8, rowY(i), x + 10, rowY(i) + 19, 0xFF000000 | Config.accent());
+            Style.round(g, x + 8, rowY(i), 184, 19, Math.min(Style.radius(), 9), Style.lit(hover ? 0x50FFFFFF : 0x20FFFFFF));
             if (i < options.size() && options.get(i).slider()) {
                 Opt o = options.get(i);
                 if (o == dragged) slide(o, mouseX);
@@ -91,13 +96,13 @@ public class SettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int step = event.button() == InputConstants.MOUSE_BUTTON_RIGHT ? -1 : 1;
-        for (int i = 0; i < options.size() + 2; i++) {
+        for (int i = 0; i < rows(); i++) {
             if (!inside(event.x(), event.y(), i)) continue;
             if (i < options.size() && options.get(i).slider()) {
                 dragged = options.get(i);
                 slide(dragged, event.x());
             } else if (i < options.size()) Config.cycle(options.get(i), step);
-            else if (i == options.size()) Config.toggle(feature);
+            else if (i == options.size() && feature != Feature.LOOK) Config.toggle(feature);
             else onClose();
             return true;
         }

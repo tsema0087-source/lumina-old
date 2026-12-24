@@ -29,7 +29,8 @@ public final class Config {
         SPEED("Спидометр", "Speedometer"),
         HAND_POS("Положение рук", "Hand position"),
         STRETCH("Растяг экрана", "Screen stretch"),
-        AUTO_SPRINT("Автоспринт", "Auto sprint");
+        AUTO_SPRINT("Автоспринт", "Auto sprint"),
+        LOOK("Оформление", "Appearance");
 
         private final String ru, en;
 
@@ -56,6 +57,9 @@ public final class Config {
 
     private static final String[] SHIFT = range(-50, 50, 5, "");
     private static final String[] RATIO = range(60, 140, 5, "%");
+
+    private static final String[] ROUND = range(0, 10, 1, "");
+    private static final String[] BRIGHT = range(40, 160, 10, "%");
 
     private static String[] range(int from, int to, int step, String unit) {
         String[] out = new String[(to - from) / step + 1];
@@ -91,12 +95,14 @@ public final class Config {
                 new String[]{"Молния|Lightning", "Души|Souls", "Сердца|Hearts", "Взрыв|Shockwave", "Фейерверк|Firework"}, 0),
         DEATH_COLOR(Feature.DEATH, "Цвет", "Color", COLOR, 0),
         DEATH_SIZE(Feature.DEATH, "Размер", "Size", SIZE, 1),
-        TARGET_STYLE(Feature.TARGET_HUD, "Стиль", "Style", HUD, 0),
+        TARGET_STYLE(Feature.TARGET_HUD, "Стиль Target HUD", "Target HUD style",
+                new String[]{"Карточка|Card", "Компакт|Compact", "Контур|Outline", "Капсула|Capsule"}, 0),
         TARGET_HOLD(Feature.TARGET_HUD, "Задержка", "Hide delay",
                 new String[]{"Сразу|Instant", "1 сек|1 s", "2 сек|2 s", "3 сек|3 s", "5 сек|5 s"}, 0),
         TARGET_POS(Feature.TARGET_HUD, "Позиция", "Position",
                 new String[]{"Справа|Right", "Снизу|Bottom", "Сверху|Top"}, 0),
-        WATERMARK_STYLE(Feature.WATERMARK, "Стиль", "Style", HUD, 1),
+        WATERMARK_STYLE(Feature.WATERMARK, "Водяной знак", "Watermark",
+                new String[]{"Панель|Panel", "Капсула|Capsule", "Минимал|Minimal", "Блоки|Blocks"}, 0),
         COORDS_STYLE(Feature.COORDS, "Стиль", "Style", HUD, 1),
         KEYS_COLOR(Feature.KEYSTROKES, "Цвет", "Color", COLOR, 0),
         ARMOR_SIDE(Feature.ARMOR, "Сторона", "Side", new String[]{"Справа|Right", "Слева|Left"}, 0),
@@ -111,6 +117,10 @@ public final class Config {
         HAND_LEFT_Y(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 10),
         HAND_LEFT_Z(Feature.HAND_POS, "Левая: дальше", "Left: depth", SHIFT, 10),
         STRETCH_WIDTH(Feature.STRETCH, "Ширина обзора", "View width", RATIO, 3),
+        BUTTON_STYLE(Feature.LOOK, "Кнопки", "Buttons",
+                new String[]{"Заливка|Filled", "Полоска|Stripe", "Контур|Outline", "Тумблер|Switch"}, 0),
+        ROUNDING(Feature.LOOK, "Скругление", "Rounding", ROUND, 4),
+        BRIGHTNESS(Feature.LOOK, "Яркость меню", "Menu brightness", BRIGHT, 6),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
@@ -129,7 +139,8 @@ public final class Config {
         }
 
         public boolean slider() {
-            return feature == Feature.HAND_POS || feature == Feature.STRETCH;
+            return feature == Feature.HAND_POS || feature == Feature.STRETCH
+                    || this == ROUNDING || this == BRIGHTNESS;
         }
 
         public int steps() {
