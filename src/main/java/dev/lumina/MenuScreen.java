@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 public class MenuScreen extends Screen {
     private static final int W = 360, H = 190, SIDE = 92;
     private static final Feature[][] TABS = {
-            {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE},
+            {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE, Feature.AUTO_SPRINT},
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH},
             {Feature.WATERMARK, Feature.COORDS, Feature.KEYSTROKES, Feature.ARMOR, Feature.SPEED},
             {Feature.SKY, Feature.FOG, Feature.STRETCH},

@@ -28,7 +28,8 @@ public final class Config {
         DAMAGE("Цифры урона", "Damage numbers"),
         SPEED("Спидометр", "Speedometer"),
         HAND_POS("Положение рук", "Hand position"),
-        STRETCH("Растяг экрана", "Screen stretch");
+        STRETCH("Растяг экрана", "Screen stretch"),
+        AUTO_SPRINT("Автоспринт", "Auto sprint");
 
         private final String ru, en;
 

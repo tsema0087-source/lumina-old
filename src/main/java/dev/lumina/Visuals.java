@@ -105,6 +105,13 @@ public final class Visuals {
         }
         damage.removeIf(d -> now() - d.born() > 900);
 
+        // бежим сами, когда игра и так разрешила бы спринт
+        if (Config.on(Feature.AUTO_SPRINT) && mc.gui.screen() == null && mc.options.keyUp.isDown()
+                && !player.isShiftKeyDown() && !player.isUsingItem() && !player.horizontalCollision
+                && player.getFoodData().getFoodLevel() > 6) {
+            player.setSprinting(true);
+        }
+
         Set<Integer> current = new HashSet<>();
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity living) || e == player || !living.isDeadOrDying()) continue;
