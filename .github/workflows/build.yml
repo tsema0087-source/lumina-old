@@ -21,7 +21,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.Projection; do
+          for c in net.minecraft.client.renderer.Projection; do
             jar=""
             for j in $(find "$HOME/.gradle" .gradle -name '*.jar' 2>/dev/null | grep -i minecraft); do
               if unzip -l "$j" 2>/dev/null | grep -q "${c//.//}.class"; then jar="$j"; break; fi

@@ -39,12 +39,6 @@ public final class Visuals {
     private static LivingEntity watched;
     private static float watchedHealth;
 
-    public static long swingStart;
-
-    public static long swingLength() {
-        return new long[]{480, 320, 200}[Config.get(Opt.SWING_SPEED)];
-    }
-
     public static LivingEntity target;
     private static int targetTicks;
     private static boolean wasOnGround = true;
@@ -110,10 +104,6 @@ public final class Visuals {
             if (!watched.isAlive() || now() - lastHit > 3000) watched = null;
         }
         damage.removeIf(d -> now() - d.born() > 900);
-
-        if (mc.gui.screen() == null && mc.options.keyAttack.isDown() && now() - swingStart >= swingLength()) {
-            swingStart = now();
-        }
 
         Set<Integer> current = new HashSet<>();
         for (Entity e : mc.level.entitiesForRendering()) {

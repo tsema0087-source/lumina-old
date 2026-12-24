@@ -64,7 +64,6 @@ public class SettingsScreen extends Screen {
             }
         }
         String status = null;
-        if (feature == Feature.HAND_CHAMS) status = status(Hooks.chams);
         if (feature == Feature.STRETCH) status = status(Hooks.projection);
         if (status != null) g.centeredText(font, status, width / 2, y + panelHeight() + 6, 0xFFDDDDEE);
     }

@@ -27,8 +27,6 @@ public final class Config {
         HIT_MARKER("Маркер попадания", "Hit marker"),
         DAMAGE("Цифры урона", "Damage numbers"),
         SPEED("Спидометр", "Speedometer"),
-        SWING("Анимация удара", "Swing animation"),
-        HAND_CHAMS("Заливка рук", "Hand chams"),
         HAND_POS("Положение рук", "Hand position"),
         STRETCH("Растяг экрана", "Screen stretch");
 
@@ -105,14 +103,6 @@ public final class Config {
         MARKER_COLOR(Feature.HIT_MARKER, "Цвет", "Color", COLOR, 0),
         DAMAGE_COLOR(Feature.DAMAGE, "Цвет", "Color", COLOR, 6),
         SPEED_STYLE(Feature.SPEED, "Стиль", "Style", HUD, 1),
-        SWING_TYPE(Feature.SWING, "Анимация", "Animation",
-                new String[]{"Толчок|Push", "Разрез|Slash", "Вертушка|Spin", "Молот|Smash", "Взмах|Swipe"}, 0),
-        SWING_SPEED(Feature.SWING, "Скорость", "Speed",
-                new String[]{"Медленно|Slow", "Средне|Medium", "Быстро|Fast"}, 1),
-        SWING_POWER(Feature.SWING, "Размах", "Power", SIZE, 1),
-        CHAMS_COLOR(Feature.HAND_CHAMS, "Цвет", "Color", COLOR, 0),
-        CHAMS_OPACITY(Feature.HAND_CHAMS, "Плотность", "Opacity",
-                new String[]{"Прозрачная|Light", "Средняя|Medium", "Плотная|Solid"}, 1),
         HAND_RIGHT_X(Feature.HAND_POS, "Правая: вбок", "Right: side", SHIFT, 10),
         HAND_RIGHT_Y(Feature.HAND_POS, "Правая: высота", "Right: height", SHIFT, 10),
         HAND_RIGHT_Z(Feature.HAND_POS, "Правая: дальше", "Right: depth", SHIFT, 10),
@@ -217,13 +207,6 @@ public final class Config {
         int i = get(o);
         if (i == 0) return color < COLORS.length ? COLORS[color] : rainbow(shift);
         return i <= COLORS.length ? COLORS[i - 1] : rainbow(shift);
-    }
-
-    /** Номер текстуры заливки: от 0 до 5. */
-    public static int chamsIndex() {
-        int i = get(Opt.CHAMS_COLOR);
-        if (i == 0) i = color + 1;
-        return i <= COLORS.length ? i - 1 : (int) (System.currentTimeMillis() / 500 % COLORS.length);
     }
 
     public static int world(Opt o) {

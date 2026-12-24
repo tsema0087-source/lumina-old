@@ -14,7 +14,7 @@ public class MenuScreen extends Screen {
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH},
             {Feature.WATERMARK, Feature.COORDS, Feature.KEYSTROKES, Feature.ARMOR, Feature.SPEED},
             {Feature.SKY, Feature.FOG, Feature.STRETCH},
-            {Feature.SWING, Feature.HAND_CHAMS, Feature.HAND_POS},
+            {Feature.HAND_POS},
             {}};
     private static int tab;
     private final Screen parent;
