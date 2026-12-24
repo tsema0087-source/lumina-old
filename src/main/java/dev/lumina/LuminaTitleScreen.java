@@ -41,8 +41,8 @@ public class LuminaTitleScreen extends Screen {
             int cx = (int) (width * (0.5 + 0.38 * Math.cos(t)));
             int cy = (int) (height * (0.5 + 0.36 * Math.sin(t * 1.3)));
             int color = i % 2 == 0 ? accent : ((accent & 0xFF) << 16 | (accent >> 8 & 0xFFFF));
-            for (int ring = 6; ring > 0; ring--) {
-                int r = (18 + i * 5) * ring / 3;
+            for (int ring = 3; ring > 0; ring--) {
+                int r = (18 + i * 5) * ring * 2 / 3;
                 Style.glassFill(g, cx - r, cy - r, r * 2, r * 2, r, 0x0C000000 | color, 0x0C000000 | color);
             }
         }

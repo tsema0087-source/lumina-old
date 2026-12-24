@@ -4,22 +4,19 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Liquid glass. Стили: 0 стекло, 1 матовое, 2 неон. */
 public final class Style {
-    /** Прямоугольник с круглыми углами и вертикальным градиентом, края сглажены. */
+    /** Круглые углы: построчно рисуются только они, середина одним градиентом. */
     public static void glassFill(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int top, int bottom) {
-        r = Math.min(r, Math.min(w, h) / 2);
-        for (int row = 0; row < h; row++) {
-            int color = mix(top, bottom, h <= 1 ? 0f : row / (float) (h - 1));
-            double dy = row < r ? r - row - 0.5 : row >= h - r ? row - (h - r) + 0.5 : 0;
-            double inset = dy > 0 ? r - Math.sqrt(r * r - dy * dy) : 0;
-            int whole = (int) inset;
-            float edge = (float) (1 - (inset - whole));
-            if (inset > 0) {
-                int soft = alpha(color, edge);
-                g.fill(x + whole, y + row, x + whole + 1, y + row + 1, soft);
-                g.fill(x + w - whole - 1, y + row, x + w - whole, y + row + 1, soft);
-                whole++;
-            }
-            g.fill(x + whole, y + row, x + w - whole, y + row + 1, color);
+        r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+        for (int row = 0; row < r; row++) {
+            double dy = r - row - 0.5;
+            int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
+            int low = h - 1 - row;
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, mix(top, bottom, row / (float) h));
+            g.fill(x + inset, y + low, x + w - inset, y + low + 1, mix(top, bottom, low / (float) h));
+        }
+        if (h > r * 2) {
+            g.fillGradient(x, y + r, x + w, y + h - r,
+                    mix(top, bottom, r / (float) h), mix(top, bottom, (h - r) / (float) h));
         }
     }
 
@@ -37,34 +34,15 @@ public final class Style {
 
     public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int style) {
         int accent = Config.accent();
-        int r = Math.min(11, h / 2);
-        // мягкая тень
-        for (int i = 4; i > 0; i--) {
-            glassFill(g, x - i, y - i + 2, w + i * 2, h + i * 2, r + i, 0x0C000000, 0x0C000000);
-        }
-        // светящаяся кромка
-        int rim = style == 2 ? 0xF0000000 | accent : 0x70FFFFFF;
+        int r = Math.min(9, h / 2);
+        glassFill(g, x - 2, y, w + 4, h + 4, r + 2, 0x20000000, 0x30000000);
+        int rim = style == 2 ? 0xF0000000 | accent : 0x60FFFFFF;
         glassFill(g, x - 1, y - 1, w + 2, h + 2, r + 1, rim, style == 2 ? 0x80000000 | accent : 0x20FFFFFF);
-        // само стекло
-        int top = style == 1 ? 0xD08A93A6 : 0xD8242A3A;
-        int bottom = style == 1 ? 0xD05A6274 : 0xE00E111C;
+        int top = style == 1 ? 0xD88A93A6 : 0xE0283042;
+        int bottom = style == 1 ? 0xE05A6274 : 0xE8101420;
         glassFill(g, x, y, w, h, r, top, bottom);
-        glassFill(g, x, y, w, h, r, 0x00000000 | accent, 0x26000000 | accent);
-        // блик сверху
-        glassFill(g, x + 3, y + 1, w - 6, Math.max(3, Math.min(h / 3, 14)), r - 2, 0x38FFFFFF, 0x02FFFFFF);
-        // бегущий отсвет по верхней кромке
-        int shine = Math.min(36, w / 3);
-        int pos = (int) ((System.currentTimeMillis() / 14) % (w + shine * 3)) - shine;
-        for (int i = 0; i < shine; i++) {
-            int px = x + pos + i;
-            if (px <= x + r || px >= x + w - r) continue;
-            int a = (int) (170 * Math.sin(Math.PI * i / shine));
-            g.fill(px, y, px + 1, y + 1, a << 24 | 0xFFFFFF);
-        }
-    }
-
-    private static int alpha(int argb, float k) {
-        return (int) ((argb >>> 24) * k) << 24 | argb & 0xFFFFFF;
+        g.fill(x + r, y, x + w - r, y + 1, 0x90FFFFFF);
+        g.fill(x + r, y + 1, x + w - r, y + 3, 0x20FFFFFF);
     }
 
     private static int mix(int a, int b, float t) {

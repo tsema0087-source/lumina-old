@@ -217,7 +217,7 @@ public final class Visuals {
         float alpha = new float[]{0.3f, 0.55f, 0.85f}[Config.get(Opt.HAT_OPACITY)];
         double rimY = pos.y + player.getBbHeight() - 0.02;
         Vec3 apex = new Vec3(pos.x, rimY + radius * 0.55, pos.z);
-        int parts = 48;
+        int parts = 32;
         for (int i = 0; i < parts; i++) {
             double a = Math.PI * 2 * i / parts, b = Math.PI * 2 * (i + 1) / parts;
             Vec3 p1 = new Vec3(pos.x + Math.cos(a) * radius, rimY, pos.z + Math.sin(a) * radius);
@@ -236,17 +236,17 @@ public final class Visuals {
         double time = now() / 1000.0 * speed;
         for (int i = 0; i < count; i++) {
             int c = Config.color(Opt.AURA_COLOR, i / (float) count);
-            for (int tail = 0; tail < 14; tail++) {
-                double a = time - tail * 0.09 + Math.PI * 2 * i / count;
+            for (int tail = 0; tail < 7; tail++) {
+                double a = time - tail * 0.18 + Math.PI * 2 * i / count;
                 Vec3 p = pos.add(Math.cos(a) * 0.9, 1 + Math.sin(a * 0.7 + i) * 0.5, Math.sin(a) * 0.9);
-                float left = 1f - tail / 14f;
+                float left = 1f - tail / 7f;
                 shape(p, right, up, DIAMOND, 0.09 * left, c, left);
             }
         }
     }
 
     private static void fireflies(Vec3 pos, Vec3 right, Vec3 up) {
-        int count = new int[]{12, 28, 56}[Config.get(Opt.FLY_COUNT)];
+        int count = new int[]{8, 16, 32}[Config.get(Opt.FLY_COUNT)];
         double t = now() / 1000.0;
         for (int i = 0; i < count; i++) {
             double a = i * 2.4 + t * (0.1 + (i % 5) * 0.03);
@@ -266,7 +266,7 @@ public final class Visuals {
             return;
         }
         Point last = trail.peekLast();
-        if (last == null || last.pos().distanceToSqr(pos) > 0.01) {
+        if (last == null || last.pos().distanceToSqr(pos) > 0.06) {
             if (last != null && last.pos().distanceToSqr(pos) > 16) trail.clear();
             trail.addLast(new Point(pos, now));
         }
@@ -297,6 +297,10 @@ public final class Visuals {
                 Vec3 top = at(p, right, up, side * size * 0.55, size * 0.8);
                 Gizmos.rect(tip, outer, top, notch, fill);
             }
+            return;
+        }
+        if (size < 0.1 && shape == DIAMOND) {
+            diamond(p, right, up, size, size * 0.65, argb(color, alpha));
             return;
         }
         double thin = shape == STAR ? 0.28 : 1.0;
