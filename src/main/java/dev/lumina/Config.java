@@ -27,9 +27,9 @@ public final class Config {
         HIT_MARKER("Маркер попадания", "Hit marker"),
         DAMAGE("Цифры урона", "Damage numbers"),
         SPEED("Спидометр", "Speedometer"),
-        FIREFLIES("Светлячки", "Fireflies"),
         SWING("Анимация удара", "Swing animation"),
-        HAND_CHAMS("Заливка рук", "Hand chams");
+        HAND_CHAMS("Заливка рук", "Hand chams"),
+        HAND_POS("Положение рук", "Hand position");
 
         private final String ru, en;
 
@@ -53,6 +53,9 @@ public final class Config {
     private static final String[] TIME = {"Коротко|Short", "Средне|Medium", "Долго|Long"};
     private static final String[] YESNO = {"Да|Yes", "Нет|No"};
     private static final String[] HUD = {"Карточка|Card", "Тёмный|Dark", "Неон|Neon"};
+
+    private static final String[] SHIFT = {"-4|-4", "-3|-3", "-2|-2", "-1|-1", "0|0",
+            "+1|+1", "+2|+2", "+3|+3", "+4|+4"};
 
     public enum Opt {
         HAT_COLOR(Feature.CHINA_HAT, "Цвет", "Color", COLOR, 0),
@@ -92,8 +95,6 @@ public final class Config {
         MARKER_COLOR(Feature.HIT_MARKER, "Цвет", "Color", COLOR, 0),
         DAMAGE_COLOR(Feature.DAMAGE, "Цвет", "Color", COLOR, 6),
         SPEED_STYLE(Feature.SPEED, "Стиль", "Style", HUD, 1),
-        FLY_COLOR(Feature.FIREFLIES, "Цвет", "Color", COLOR, 5),
-        FLY_COUNT(Feature.FIREFLIES, "Количество", "Count", AMOUNT, 1),
         SWING_TYPE(Feature.SWING, "Анимация", "Animation",
                 new String[]{"Толчок|Push", "Разрез|Slash", "Вертушка|Spin", "Молот|Smash", "Взмах|Swipe"}, 0),
         SWING_SPEED(Feature.SWING, "Скорость", "Speed",
@@ -102,6 +103,12 @@ public final class Config {
         CHAMS_COLOR(Feature.HAND_CHAMS, "Цвет", "Color", COLOR, 0),
         CHAMS_OPACITY(Feature.HAND_CHAMS, "Плотность", "Opacity",
                 new String[]{"Прозрачная|Light", "Средняя|Medium", "Плотная|Solid"}, 1),
+        HAND_RX(Feature.HAND_POS, "Правая: вбок", "Right: side", SHIFT, 4),
+        HAND_RY(Feature.HAND_POS, "Правая: высота", "Right: height", SHIFT, 4),
+        HAND_RZ(Feature.HAND_POS, "Правая: вперёд/назад", "Right: depth", SHIFT, 4),
+        HAND_LX(Feature.HAND_POS, "Левая: вбок", "Left: side", SHIFT, 4),
+        HAND_LY(Feature.HAND_POS, "Левая: высота", "Left: height", SHIFT, 4),
+        HAND_LZ(Feature.HAND_POS, "Левая: вперёд/назад", "Left: depth", SHIFT, 4),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);

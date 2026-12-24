@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lumina.Config;
 import dev.lumina.Visuals;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +21,7 @@ public class SwingMixin {
                     ordinal = 0, shift = At.Shift.AFTER))
     private void lumina$swing(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose,
                               @Local(argsOnly = true) InteractionHand hand) {
+        if (Config.on(Config.Feature.HAND_POS)) lumina$offset(pose, hand);
         if (!Config.on(Config.Feature.SWING) || hand != InteractionHand.MAIN_HAND) return;
         float t = (System.currentTimeMillis() - Visuals.swingStart) / (float) Visuals.swingLength();
         if (t < 0 || t >= 1) return;
@@ -50,5 +53,17 @@ public class SwingMixin {
         m.translate(-0.56f, 0.52f, 0.72f);
         Matrix3f normal = pose.last().normal();
         normal.rotateXYZ(rx, ry, rz);
+    }
+
+    private static void lumina$offset(PoseStack pose, InteractionHand hand) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        // основная рука может быть и левой, если так выбрано в настройках игры
+        boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        float x = (Config.get(right ? Config.Opt.HAND_RX : Config.Opt.HAND_LX) - 4) * 0.1f;
+        float y = (Config.get(right ? Config.Opt.HAND_RY : Config.Opt.HAND_LY) - 4) * 0.1f;
+        float z = (Config.get(right ? Config.Opt.HAND_RZ : Config.Opt.HAND_LZ) - 4) * 0.1f;
+        // минус по Z у камеры означает дальше, поэтому "+" отодвигает руку
+        pose.last().pose().translate(x, y, -z);
     }
 }

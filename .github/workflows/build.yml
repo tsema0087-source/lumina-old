@@ -17,3 +17,17 @@ jobs:
         with:
           name: lumina-jar
           path: build/libs/*.jar
+      - name: Dump game signatures
+        if: always()
+        shell: bash
+        run: |
+          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer; do
+            jar=""
+            for j in $(find "$HOME/.gradle" .gradle -name '*.jar' 2>/dev/null | grep -i minecraft); do
+              if unzip -l "$j" 2>/dev/null | grep -q "${c//.//}.class"; then jar="$j"; break; fi
+            done
+            if [ -z "$jar" ]; then echo "::notice title=$c::class not found"; continue; fi
+            out=$(javap -p -s -classpath "$jar" "$c" | grep -iA1 -E 'hand|arm|item' || true)
+            out="${out//'%'/%25}"
+            echo "::notice title=$c::${out//$'\n'/%0A}"
+          done

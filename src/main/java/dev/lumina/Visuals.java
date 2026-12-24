@@ -194,7 +194,6 @@ public final class Visuals {
         if (third && Config.on(Feature.CHINA_HAT)) hat(player, pos);
         if (third && Config.on(Feature.AURA)) aura(pos, right, up);
         trail(player, pos);
-        if (Config.on(Feature.FIREFLIES)) fireflies(pos, right, up);
 
         long now = now();
         bits.removeIf(b -> now - b.born() > b.life());
@@ -252,18 +251,6 @@ public final class Visuals {
                 float left = 1f - tail / 7f;
                 shape(p, right, up, DIAMOND, 0.09 * left, c, left);
             }
-        }
-    }
-
-    private static void fireflies(Vec3 pos, Vec3 right, Vec3 up) {
-        int count = new int[]{8, 16, 32}[Config.get(Opt.FLY_COUNT)];
-        double t = now() / 1000.0;
-        for (int i = 0; i < count; i++) {
-            double a = i * 2.4 + t * (0.1 + (i % 5) * 0.03);
-            double r = 2.5 + (i * 7 % 11) * 0.6;
-            Vec3 p = pos.add(Math.cos(a) * r, 0.4 + (i * 5 % 9) * 0.35 + Math.sin(t + i) * 0.3, Math.sin(a) * r);
-            float glow = 0.55f + 0.45f * (float) Math.sin(t * 2 + i * 1.7);
-            shape(p, right, up, DIAMOND, 0.05, Config.color(Opt.FLY_COLOR, i / (float) count), glow);
         }
     }
 
