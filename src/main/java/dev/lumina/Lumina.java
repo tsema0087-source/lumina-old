@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -32,9 +33,14 @@ public class Lumina implements ClientModInitializer {
                 mc.gui.setScreen(new LuminaTitleScreen());
             }
             Visuals.tick(mc);
+            Blocks.tick(mc);
+            Optimizer.tick(mc);
         });
 
-        LevelRenderEvents.BEFORE_GIZMOS.register(context -> Visuals.render());
+        LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
+            Visuals.render();
+            Blocks.render();
+        });
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;
@@ -48,6 +54,11 @@ public class Lumina implements ClientModInitializer {
                 return true;
             });
             ScreenEvents.remove(screen).register(s -> Hud.release());
+        });
+
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide()) Blocks.beforeUse(hit);
+            return InteractionResult.PASS;
         });
 
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

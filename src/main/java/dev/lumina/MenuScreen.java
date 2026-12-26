@@ -12,9 +12,9 @@ public class MenuScreen extends Screen {
     private static final Feature[][] COLUMNS = {
             {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE, Feature.AUTO_SPRINT},
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH, Feature.NO_SHAKE},
-            {Feature.WATERMARK, Feature.ARMOR},
-            {Feature.SKY, Feature.FOG, Feature.STRETCH, Feature.ITEM_PHYSICS},
-            {Feature.HAND_POS}};
+            {Feature.WATERMARK, Feature.ARMOR, Feature.OPTIMIZATION},
+            {Feature.SKY, Feature.FOG, Feature.STRETCH, Feature.ITEM_PHYSICS, Feature.BLOCK_OUTLINE},
+            {Feature.HAND_POS, Feature.PLACE_SOUND}};
     // плавность переходов для каждой функции
     private static final float[] ON = new float[Feature.values().length];
     private final float[][] hovered = new float[5][10];
@@ -78,6 +78,9 @@ public class MenuScreen extends Screen {
             case HAND_POS -> Config.t("Сдвиг правой и левой руки", "Move your right and left hand");
             case ITEM_PHYSICS -> Config.t("Вещи кувыркаются и ложатся на землю", "Dropped items tumble and lie flat");
             case NO_SHAKE -> Config.t("Камера не трясётся от урона", "No camera shake on damage");
+            case OPTIMIZATION -> Config.t("Выше FPS за счёт графики, ПКМ: уровень", "More FPS, lower graphics. RMB: level");
+            case BLOCK_OUTLINE -> Config.t("Цветная рамка блока под прицелом", "Colored box on the aimed block");
+            case PLACE_SOUND -> Config.t("Свой звук при установке блока", "Your sound when placing a block");
             default -> "";
         };
     }

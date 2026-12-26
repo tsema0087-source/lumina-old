@@ -101,7 +101,10 @@ public class SettingsScreen extends Screen {
             if (i < options.size() && options.get(i).slider()) {
                 dragged = options.get(i);
                 slide(dragged, event.x());
-            } else if (i < options.size()) Config.cycle(options.get(i), step);
+            } else if (i < options.size()) {
+                Config.cycle(options.get(i), step);
+                if (feature == Feature.PLACE_SOUND) Blocks.play();
+            }
             else if (i == options.size() && feature != Feature.LOOK) Config.toggle(feature);
             else onClose();
             return true;

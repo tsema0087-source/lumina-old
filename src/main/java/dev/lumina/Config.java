@@ -29,6 +29,9 @@ public final class Config {
         AUTO_SPRINT("Автоспринт", "Auto sprint"),
         ITEM_PHYSICS("Физика вещей", "Item physics"),
         NO_SHAKE("Без тряски", "No hurt shake"),
+        OPTIMIZATION("Оптимизация", "Optimization"),
+        BLOCK_OUTLINE("Выделение блока", "Block outline"),
+        PLACE_SOUND("Звук блоков", "Place sound"),
         LOOK("Оформление", "Appearance");
 
         private final String ru, en;
@@ -117,6 +120,19 @@ public final class Config {
                 new String[]{"Заливка|Filled", "Полоска|Stripe", "Контур|Outline", "Тумблер|Switch"}, 0),
         ROUNDING(Feature.LOOK, "Скругление", "Rounding", ROUND, 4),
         BRIGHTNESS(Feature.LOOK, "Яркость меню", "Menu brightness", BRIGHT, 6),
+        OPTIMIZE_LEVEL(Feature.OPTIMIZATION, "Уровень", "Level",
+                new String[]{"Лёгкий|Light", "Средний|Medium", "Максимум|Maximum"}, 1),
+        OUTLINE_COLOR(Feature.BLOCK_OUTLINE, "Цвет", "Color", COLOR, 0),
+        OUTLINE_WIDTH(Feature.BLOCK_OUTLINE, "Толщина", "Width",
+                new String[]{"Тонкая|Thin", "Средняя|Medium", "Толстая|Thick"}, 1),
+        OUTLINE_FILL(Feature.BLOCK_OUTLINE, "Заливка", "Fill",
+                new String[]{"Нет|None", "Лёгкая|Light", "Плотная|Solid"}, 1),
+        SOUND_TYPE(Feature.PLACE_SOUND, "Звук", "Sound",
+                new String[]{"Колокол|Bell", "Плинг|Pling", "Аметист|Amethyst", "Опыт|XP orb", "Клик|Click", "Поп|Pop"}, 0),
+        SOUND_VOLUME(Feature.PLACE_SOUND, "Громкость", "Volume",
+                new String[]{"Тихо|Quiet", "Средне|Medium", "Громко|Loud"}, 1),
+        SOUND_PITCH(Feature.PLACE_SOUND, "Тон", "Pitch",
+                new String[]{"Низкий|Low", "Обычный|Normal", "Высокий|High"}, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
