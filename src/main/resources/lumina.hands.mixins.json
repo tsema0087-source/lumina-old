@@ -2,6 +2,6 @@
   "required": false,
   "package": "dev.lumina.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["HandMixin", "StretchMixin"],
+  "client": ["HandMixin", "StretchMixin", "ItemPhysicsMixin"],
   "injectors": { "defaultRequire": 0 }
 }

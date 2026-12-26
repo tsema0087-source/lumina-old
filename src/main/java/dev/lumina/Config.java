@@ -27,6 +27,8 @@ public final class Config {
         HAND_POS("Положение рук", "Hand position"),
         STRETCH("Растяг экрана", "Screen stretch"),
         AUTO_SPRINT("Автоспринт", "Auto sprint"),
+        ITEM_PHYSICS("Физика вещей", "Item physics"),
+        NO_SHAKE("Без тряски", "No hurt shake"),
         LOOK("Оформление", "Appearance");
 
         private final String ru, en;
@@ -155,6 +157,8 @@ public final class Config {
     public static int color, menuStyle, lang;
     /** Позиция Target HUD в долях экрана; отрицательная означает позицию из настроек. */
     public static float hudX = -1, hudY = -1;
+    /** Значение наклона камеры до включения «Без тряски»; отрицательное означает «не менялось». */
+    public static float oldTilt = -1;
 
     static {
         for (Opt o : Opt.values()) VALUES[o.ordinal()] = o.def;
@@ -236,6 +240,7 @@ public final class Config {
             lang = Math.floorMod(Integer.parseInt(p.getProperty("lang", "0")), 2);
             hudX = Float.parseFloat(p.getProperty("hudX", "-1"));
             hudY = Float.parseFloat(p.getProperty("hudY", "-1"));
+            oldTilt = Float.parseFloat(p.getProperty("oldTilt", "-1"));
         } catch (IOException | NumberFormatException e) {
             System.err.println("[Lumina] config load failed: " + e);
         }
@@ -250,6 +255,7 @@ public final class Config {
         p.setProperty("lang", String.valueOf(lang));
         p.setProperty("hudX", String.valueOf(hudX));
         p.setProperty("hudY", String.valueOf(hudY));
+        p.setProperty("oldTilt", String.valueOf(oldTilt));
         try (Writer w = Files.newBufferedWriter(FILE)) {
             p.store(w, "Lumina");
         } catch (IOException e) {

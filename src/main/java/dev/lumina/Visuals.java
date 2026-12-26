@@ -80,6 +80,7 @@ public final class Visuals {
     }
 
     public static void tick(Minecraft mc) {
+        noShake(mc);
         LocalPlayer player = mc.player;
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
@@ -161,6 +162,22 @@ public final class Visuals {
         }
         if (target == victim) target = null;
         victim = null;
+    }
+
+    /** Тряска камеры при уроне это настройка самой игры: ставим 0 и потом возвращаем как было. */
+    private static void noShake(Minecraft mc) {
+        var tilt = mc.options.damageTiltStrength();
+        if (Config.on(Feature.NO_SHAKE)) {
+            if (tilt.get() > 0) {
+                Config.oldTilt = tilt.get().floatValue();
+                tilt.set(0.0);
+                Config.save();
+            }
+        } else if (Config.oldTilt >= 0) {
+            tilt.set((double) Config.oldTilt);
+            Config.oldTilt = -1;
+            Config.save();
+        }
     }
 
     private static void death(Vec3 base, double height) {

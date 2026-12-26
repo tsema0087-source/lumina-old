@@ -11,9 +11,9 @@ public class MenuScreen extends Screen {
     private static final int CW = 92, GAP = 3, HEAD = 24, ROW = 19, TOTAL = CW * 5 + GAP * 4;
     private static final Feature[][] COLUMNS = {
             {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE, Feature.AUTO_SPRINT},
-            {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH},
+            {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH, Feature.NO_SHAKE},
             {Feature.WATERMARK, Feature.ARMOR},
-            {Feature.SKY, Feature.FOG, Feature.STRETCH},
+            {Feature.SKY, Feature.FOG, Feature.STRETCH, Feature.ITEM_PHYSICS},
             {Feature.HAND_POS}};
     // плавность переходов для каждой функции
     private static final float[] ON = new float[Feature.values().length];
@@ -76,6 +76,8 @@ public class MenuScreen extends Screen {
             case FOG -> Config.t("Цветной туман", "Colored fog");
             case STRETCH -> Config.t("Растянутая картинка", "Stretched view");
             case HAND_POS -> Config.t("Сдвиг правой и левой руки", "Move your right and left hand");
+            case ITEM_PHYSICS -> Config.t("Вещи кувыркаются и ложатся на землю", "Dropped items tumble and lie flat");
+            case NO_SHAKE -> Config.t("Камера не трясётся от урона", "No camera shake on damage");
             default -> "";
         };
     }
