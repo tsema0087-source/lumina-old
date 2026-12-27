@@ -69,7 +69,7 @@ public final class Hud {
     }
 
     // ----- Target HUD: позиция и перетаскивание в чате -----
-    private static boolean dragging;
+    private static boolean dragging, draggingCombo;
     private static double grabX, grabY;
 
     private static int targetWidth(Minecraft mc, LivingEntity t) {
@@ -91,8 +91,18 @@ public final class Hud {
 
     public static void renderEditor(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !Config.on(Feature.TARGET_HUD)) return;
+        if (mc.player == null) return;
         int w = g.guiWidth(), h = g.guiHeight();
+        if (Config.on(Feature.COMBO)) {
+            if (draggingCombo) {
+                Config.comboX = (float) Math.max(0, mouseX - grabX) / w;
+                Config.comboY = (float) Math.max(0, mouseY - grabY) / h;
+            }
+            int cx = Overlay.comboX(w), cy = Overlay.comboY(h);
+            Overlay.combo(g, mc, 5, cx, cy);
+            g.outline(cx - 2, cy - 2, Overlay.COMBO_W + 4, Overlay.COMBO_H + 4, 0xFF000000 | Config.accent());
+        }
+        if (!Config.on(Feature.TARGET_HUD)) return;
         if (dragging) {
             Config.hudX = (float) Math.max(0, mouseX - grabX) / w;
             Config.hudY = (float) Math.max(0, mouseY - grabY) / h;
@@ -105,7 +115,17 @@ public final class Hud {
 
     public static boolean press(double mouseX, double mouseY, int screenW, int screenH) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !Config.on(Feature.TARGET_HUD)) return false;
+        if (mc.player == null) return false;
+        if (Config.on(Feature.COMBO)) {
+            int cx = Overlay.comboX(screenW), cy = Overlay.comboY(screenH);
+            if (mouseX >= cx && mouseX < cx + Overlay.COMBO_W && mouseY >= cy && mouseY < cy + Overlay.COMBO_H) {
+                draggingCombo = true;
+                grabX = mouseX - cx;
+                grabY = mouseY - cy;
+                return true;
+            }
+        }
+        if (!Config.on(Feature.TARGET_HUD)) return false;
         int width = targetWidth(mc, mc.player);
         int x = targetX(screenW, width), y = targetY(screenH);
         if (mouseX < x || mouseX >= x + width || mouseY < y || mouseY >= y + 52) return false;
@@ -116,8 +136,8 @@ public final class Hud {
     }
 
     public static void release() {
-        if (dragging) Config.save();
-        dragging = false;
+        if (dragging || draggingCombo) Config.save();
+        dragging = draggingCombo = false;
     }
 
     private static void compact(GuiGraphicsExtractor g, Minecraft mc, LivingEntity t, int x, int y, int width) {
