@@ -23,6 +23,7 @@ public final class Hud {
         if (mc.player == null || mc.gui.hud.isHidden()) return;
         int accent = 0xFF000000 | Config.accent();
         int w = g.guiWidth(), h = g.guiHeight();
+        Overlay.render(g, mc);
 
         if (Config.on(Feature.WATERMARK)) {
             watermark(g, mc);

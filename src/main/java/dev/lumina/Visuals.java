@@ -44,6 +44,9 @@ public final class Visuals {
     private static boolean victimHidden;
     private static long victimTime;
 
+    public static int combo;
+    private static long comboTime;
+
     public static LivingEntity target;
     private static int targetTicks;
     private static boolean wasOnGround = true;
@@ -59,6 +62,11 @@ public final class Visuals {
             target = living;
             targetTicks = holdTicks();
             lastHit = now();
+            // чаще раза в полсекунды урон всё равно не проходит
+            if (now() - comboTime >= 450) {
+                combo++;
+                comboTime = now();
+            }
             victim = living;
             victimPos = living.position();
             victimHidden = living.isInvisible();
@@ -93,6 +101,8 @@ public final class Visuals {
             victim = null;
         }
         if (player == null || mc.level == null || mc.isPaused()) return;
+        // комбо сбрасывается, если ударили тебя или пауза дольше трёх секунд
+        if (player.hurtTime > 0 || now() - comboTime > 3000) combo = 0;
 
         if (mc.crosshairPickEntity instanceof LivingEntity living) {
             target = living;

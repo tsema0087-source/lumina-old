@@ -12,7 +12,8 @@ public class MenuScreen extends Screen {
     private static final Feature[][] COLUMNS = {
             {Feature.CHINA_HAT, Feature.TRAIL, Feature.AURA, Feature.JUMP_CIRCLE, Feature.AUTO_SPRINT},
             {Feature.TARGET_HUD, Feature.HIT_PARTICLES, Feature.HIT_MARKER, Feature.DAMAGE, Feature.DEATH, Feature.NO_SHAKE},
-            {Feature.WATERMARK, Feature.ARMOR, Feature.OPTIMIZATION},
+            {Feature.WATERMARK, Feature.ARMOR, Feature.OPTIMIZATION,
+                    Feature.SCREEN_PARTICLES, Feature.COMBO, Feature.LOW_HEALTH},
             {Feature.SKY, Feature.FOG, Feature.STRETCH, Feature.ITEM_PHYSICS, Feature.BLOCK_OUTLINE},
             {Feature.HAND_POS, Feature.PLACE_SOUND}};
     // плавность переходов для каждой функции
@@ -81,6 +82,9 @@ public class MenuScreen extends Screen {
             case OPTIMIZATION -> Config.t("Выше FPS за счёт графики, ПКМ: уровень", "More FPS, lower graphics. RMB: level");
             case BLOCK_OUTLINE -> Config.t("Цветная рамка блока под прицелом", "Colored box on the aimed block");
             case PLACE_SOUND -> Config.t("Свой звук при установке блока", "Your sound when placing a block");
+            case SCREEN_PARTICLES -> Config.t("Фигурки летают по экрану, ПКМ: настройки", "Shapes fly across the screen");
+            case COMBO -> Config.t("Считает удары подряд", "Counts hits in a row");
+            case LOW_HEALTH -> Config.t("Красные края при низком здоровье", "Red edges on low health");
             default -> "";
         };
     }

@@ -27,7 +27,7 @@ public class SettingsScreen extends Screen {
     }
 
     private int panelHeight() {
-        return 36 + rows() * 22;
+        return 36 + rows() * step();
     }
 
     // у «Оформления» нет переключателя, только настройки и «Назад»
@@ -35,8 +35,12 @@ public class SettingsScreen extends Screen {
         return options.size() + (feature == Feature.LOOK ? 1 : 2);
     }
 
+    private int step() {
+        return Math.min(22, Math.max(19, (height - 56) / rows()));
+    }
+
     private int rowY(int i) {
-        return (height - panelHeight()) / 2 + 28 + i * 22;
+        return (height - panelHeight()) / 2 + 28 + i * step();
     }
 
     private String label(int i) {

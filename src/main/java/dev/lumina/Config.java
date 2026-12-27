@@ -32,6 +32,9 @@ public final class Config {
         OPTIMIZATION("Оптимизация", "Optimization"),
         BLOCK_OUTLINE("Выделение блока", "Block outline"),
         PLACE_SOUND("Звук блоков", "Place sound"),
+        SCREEN_PARTICLES("Партиклы экрана", "Screen particles"),
+        COMBO("Счётчик комбо", "Combo counter"),
+        LOW_HEALTH("Мало здоровья", "Low health"),
         LOOK("Оформление", "Appearance");
 
         private final String ru, en;
@@ -133,6 +136,19 @@ public final class Config {
                 new String[]{"Тихо|Quiet", "Средне|Medium", "Громко|Loud"}, 1),
         SOUND_PITCH(Feature.PLACE_SOUND, "Тон", "Pitch",
                 new String[]{"Низкий|Low", "Обычный|Normal", "Высокий|High"}, 1),
+        PART_COLOR(Feature.SCREEN_PARTICLES, "Цвет", "Color", COLOR, 0),
+        PART_SHAPE(Feature.SCREEN_PARTICLES, "Форма", "Shape",
+                new String[]{"Кружки|Dots", "Звёзды|Stars", "Сердца|Hearts", "Ромбы|Diamonds"}, 0),
+        PART_MOTION(Feature.SCREEN_PARTICLES, "Движение", "Motion",
+                new String[]{"Снегопад|Snowfall", "Вверх|Rising", "Ветер|Wind", "Вихрь|Swirl", "Парение|Floating"}, 0),
+        PART_SPEED(Feature.SCREEN_PARTICLES, "Скорость", "Speed",
+                new String[]{"Медленно|Slow", "Средне|Medium", "Быстро|Fast"}, 1),
+        PART_COUNT(Feature.SCREEN_PARTICLES, "Количество", "Count", AMOUNT, 1),
+        PART_SIZE(Feature.SCREEN_PARTICLES, "Размер", "Size", SIZE, 0),
+        PART_OPACITY(Feature.SCREEN_PARTICLES, "Плотность", "Opacity",
+                new String[]{"Прозрачные|Light", "Средние|Medium", "Яркие|Solid"}, 1),
+        HEALTH_LIMIT(Feature.LOW_HEALTH, "Порог", "Threshold",
+                new String[]{"3 сердца|3 hearts", "5 сердец|5 hearts", "7 сердец|7 hearts"}, 1),
         FOG_COLOR(Feature.FOG, "Цвет", "Color", WORLD, 0),
         FOG_DISTANCE(Feature.FOG, "Расстояние", "Distance",
                 new String[]{"Близко|Near", "Средне|Medium", "Далеко|Far"}, 1);
