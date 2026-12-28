@@ -17,9 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Выделение блока под прицелом и свой звук установки. */
 public final class Blocks {
-    private static final String[] SOUNDS = {"block.note_block.bell", "block.note_block.pling",
-            "block.amethyst_block.chime", "entity.experience_orb.pickup", "block.note_block.hat",
-            "entity.item.pickup"};
+    private static final String[] SOUNDS = {"bubble", "pop", "click", "keyboard", "wood", "glass", "crystal", "coin", "laser", "drop", "punch", "retro", "magic", "soft", "snap", "boing"};
 
     private static BlockPos first, second;
     private static BlockState firstBefore, secondBefore;
@@ -54,7 +52,7 @@ public final class Blocks {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         SoundEvent sound = SoundEvent.createVariableRangeEvent(
-                Identifier.fromNamespaceAndPath("minecraft", SOUNDS[Config.get(Opt.SOUND_TYPE)]));
+                Identifier.fromNamespaceAndPath("lumina", SOUNDS[Config.get(Opt.SOUND_TYPE)]));
         float volume = new float[]{0.3f, 0.6f, 1f}[Config.get(Opt.SOUND_VOLUME)];
         float pitch = new float[]{0.7f, 1f, 1.5f}[Config.get(Opt.SOUND_PITCH)];
         mc.player.playSound(sound, volume, pitch);

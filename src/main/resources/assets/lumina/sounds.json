@@ -1,0 +1,82 @@
+{
+ "bubble": {
+  "sounds": [
+   "lumina:bubble"
+  ]
+ },
+ "pop": {
+  "sounds": [
+   "lumina:pop"
+  ]
+ },
+ "click": {
+  "sounds": [
+   "lumina:click"
+  ]
+ },
+ "keyboard": {
+  "sounds": [
+   "lumina:keyboard"
+  ]
+ },
+ "wood": {
+  "sounds": [
+   "lumina:wood"
+  ]
+ },
+ "glass": {
+  "sounds": [
+   "lumina:glass"
+  ]
+ },
+ "crystal": {
+  "sounds": [
+   "lumina:crystal"
+  ]
+ },
+ "coin": {
+  "sounds": [
+   "lumina:coin"
+  ]
+ },
+ "laser": {
+  "sounds": [
+   "lumina:laser"
+  ]
+ },
+ "drop": {
+  "sounds": [
+   "lumina:drop"
+  ]
+ },
+ "punch": {
+  "sounds": [
+   "lumina:punch"
+  ]
+ },
+ "retro": {
+  "sounds": [
+   "lumina:retro"
+  ]
+ },
+ "magic": {
+  "sounds": [
+   "lumina:magic"
+  ]
+ },
+ "soft": {
+  "sounds": [
+   "lumina:soft"
+  ]
+ },
+ "snap": {
+  "sounds": [
+   "lumina:snap"
+  ]
+ },
+ "boing": {
+  "sounds": [
+   "lumina:boing"
+  ]
+ }
+}

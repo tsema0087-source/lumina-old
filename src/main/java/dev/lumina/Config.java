@@ -131,7 +131,7 @@ public final class Config {
         OUTLINE_FILL(Feature.BLOCK_OUTLINE, "Заливка", "Fill",
                 new String[]{"Нет|None", "Лёгкая|Light", "Плотная|Solid"}, 1),
         SOUND_TYPE(Feature.PLACE_SOUND, "Звук", "Sound",
-                new String[]{"Колокол|Bell", "Плинг|Pling", "Аметист|Amethyst", "Опыт|XP orb", "Клик|Click", "Поп|Pop"}, 0),
+                new String[]{"Пузырь|Bubble", "Поп|Pop", "Клик|Click", "Клавиатура|Keyboard", "Дерево|Wood", "Стекло|Glass", "Кристалл|Crystal", "Монетка|Coin", "Лазер|Laser", "Капля|Water drop", "Удар|Punch", "Ретро|Retro", "Магия|Magic", "Мягкий|Soft", "Щелчок|Snap", "Пружина|Boing"}, 0),
         SOUND_VOLUME(Feature.PLACE_SOUND, "Громкость", "Volume",
                 new String[]{"Тихо|Quiet", "Средне|Medium", "Громко|Loud"}, 1),
         SOUND_PITCH(Feature.PLACE_SOUND, "Тон", "Pitch",
