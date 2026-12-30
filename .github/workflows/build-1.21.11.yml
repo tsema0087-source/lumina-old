@@ -15,7 +15,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: gradle build --stacktrace
+      - name: Build
+        shell: bash
+        run: |
+          if ! gradle build --stacktrace > out.log 2>&1; then
+            cat out.log
+            msg=$( { grep -E -A2 'error:|symbol:|location:' out.log | head -90; grep -A12 'What went wrong' out.log | head -30; grep 'Caused by' out.log | head -8; } | head -c 30000 || true)
+            msg="${msg//'%'/%25}"
+            echo "::error title=build log::${msg//$'\n'/%0A}"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: lumina-1.21.11-jar
