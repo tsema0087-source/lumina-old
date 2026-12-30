@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "lumina",
+  "version": "2.9.0+1.21.11",
+  "name": "Lumina Visuals",
+  "description": "Visual effects and HUD with a custom menu",
+  "environment": "client",
+  "mixins": [
+    "lumina.mixins.json",
+    "lumina.hands.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "dev.lumina.Lumina"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

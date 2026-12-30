@@ -24,8 +24,15 @@ public class Lumina implements ClientModInitializer {
         KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lumina.menu", InputConstants.KEY_RSHIFT, KeyMapping.Category.MISC));
 
+        // вторая клавиша меню; правый Shift тоже остаётся
+        KeyMapping insertKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.lumina.menu_insert", InputConstants.KEY_INSERT, KeyMapping.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.consumeClick()) {
+                if (mc.gui.screen() == null) mc.gui.setScreen(new MenuScreen(null));
+            }
+            while (insertKey.consumeClick()) {
                 if (mc.gui.screen() == null) mc.gui.setScreen(new MenuScreen(null));
             }
             if (mc.gui.screen() != null
